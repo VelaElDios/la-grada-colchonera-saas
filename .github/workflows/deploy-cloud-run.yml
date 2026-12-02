@@ -64,6 +64,11 @@ jobs:
       - name: Desplegar en Cloud Run
         id: desplegar
         run: |
+          # Sin PUBLIC_URL la aplicación no arranca en producción (#68): mejor fallar aquí con un mensaje claro
+          if [ -z "${{ vars.PUBLIC_URL }}" ]; then
+            echo "::error::Falta la variable del repositorio PUBLIC_URL (Settings → Secrets and variables → Actions → Variables)"
+            exit 1
+          fi
           gcloud run deploy "${SERVICE}" \
             --project "${PROJECT_ID}" \
             --region "${REGION}" \
@@ -75,7 +80,7 @@ jobs:
             --cpu 1 \
             --min-instances 0 \
             --max-instances 2 \
-            --set-env-vars "^@^NODE_ENV=production@ALLOWED_DOMAINS=uclm.es,alu.uclm.es" \
+            --set-env-vars "^@^NODE_ENV=production@ALLOWED_DOMAINS=uclm.es,alu.uclm.es@PUBLIC_URL=${{ vars.PUBLIC_URL }}" \
             --set-secrets "DATABASE_URL=database-url:latest,SESSION_SECRET=session-secret:latest,ADMIN_EMAIL=admin-email:latest,ADMIN_PASSWORD=admin-password:latest,SMTP_URL=smtp-url:latest,MAIL_FROM=mail-from:latest,GOOGLE_CLIENT_ID=google-client-id:latest,GOOGLE_CLIENT_SECRET=google-client-secret:latest" \
             --quiet
           URL="$(gcloud run services describe "${SERVICE}" --project "${PROJECT_ID}" --region "${REGION}" --format='value(status.url)')"

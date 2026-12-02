@@ -601,7 +601,7 @@ La configuración y los secretos llegan **solo por variables de entorno** ([`src
 | `ALLOWED_DOMAINS` | No | Dominios de correo permitidos, separados por comas (en producción: `uclm.es,alu.uclm.es`). Lo usa `POST /api/prueba/dominio` |
 | `LOG_LEVEL` | No | Nivel del registro de actividad: `debug`, `info` (por defecto), `warn`, `error` o `silent` |
 | `REQUIRE_EMAIL_CONFIRMATION` | No | Por defecto `true`: las cuentas nuevas quedan pendientes hasta confirmar el correo. Solo se desactiva a propósito con `false` |
-| `PUBLIC_URL` | No | URL pública de la app, para los enlaces de los correos y la vuelta de Google. Si falta se usa la de cada petición |
+| `PUBLIC_URL` | Sí | URL pública de la app, para los enlaces de los correos y la vuelta de Google. Obligatoria en producción (los enlaces llevan un token y su dominio no puede depender de la cabecera `Host`); en Cloud Run sale de la variable del repositorio `vars.PUBLIC_URL`. En local, si falta, se usa la de cada petición |
 | `SMTP_URL` | Sí | Correo saliente: `smtps://usuario:contraseña@servidor:465`. Sin ella, los correos no se envían y su enlace se escribe en el registro (útil en local) |
 | `MAIL_FROM` | Con `SMTP_URL` | Remitente de los correos |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Sí (las dos o ninguna) | Cliente OAuth de Google. URI de redirección autorizada: `<URL de la app>/api/auth/google/callback` |

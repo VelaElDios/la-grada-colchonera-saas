@@ -4,8 +4,10 @@
 const { randomBytes } = require('node:crypto');
 const { parseAllowedDomains } = require('./services/domainPolicy');
 
-// Sin ellas la aplicación no puede funcionar de forma segura en producción
-const REQUIRED_IN_PRODUCTION = ['SESSION_SECRET', 'DATABASE_URL'];
+// Sin ellas la aplicación no puede funcionar de forma segura en producción.
+// PUBLIC_URL también: los enlaces de los correos (confirmar la cuenta, restablecer la contraseña) llevan
+// un token, y su dominio no puede salir de la cabecera Host, que la manda el cliente (#68).
+const REQUIRED_IN_PRODUCTION = ['SESSION_SECRET', 'DATABASE_URL', 'PUBLIC_URL'];
 const MIN_SESSION_SECRET_LENGTH = 32;
 
 /**
@@ -50,7 +52,7 @@ function loadConfig(env) {
     requireEmailConfirmation: env.REQUIRE_EMAIL_CONFIRMATION !== 'false',
 
     // URL pública de la aplicación, para los enlaces de los correos y la vuelta de OAuth.
-    // Si no se indica, se usa la dirección con la que llega cada petición.
+    // Obligatoria en producción; en local, si no se indica, se usa la dirección con la que llega cada petición.
     publicUrl: env.PUBLIC_URL ? env.PUBLIC_URL.replace(/\/+$/, '') : null,
 
     // Inicio de sesión con proveedores externos (OAuth). Sin sus variables, el botón no aparece.

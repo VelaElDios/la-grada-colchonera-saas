@@ -6,22 +6,36 @@ const { loadConfig } = require('../src/loadConfig');
 
 const SECRETO = 'x'.repeat(48);
 const URL_BD = 'postgresql://usuario:clave@host/grada?sslmode=require';
+const URL_APP = 'https://grada.example.run.app';
 
 test('en producción, sin SESSION_SECRET o sin DATABASE_URL la aplicación no arranca', () => {
-  assert.throws(() => loadConfig({ NODE_ENV: 'production' }), /SESSION_SECRET, DATABASE_URL/);
-  assert.throws(() => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: SECRETO }), /DATABASE_URL/);
-  assert.throws(() => loadConfig({ NODE_ENV: 'production', DATABASE_URL: URL_BD }), /SESSION_SECRET/);
+  assert.throws(() => loadConfig({ NODE_ENV: 'production' }), /SESSION_SECRET, DATABASE_URL, PUBLIC_URL/);
+  assert.throws(() => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: SECRETO, PUBLIC_URL: URL_APP }), /DATABASE_URL/);
+  assert.throws(() => loadConfig({ NODE_ENV: 'production', DATABASE_URL: URL_BD, PUBLIC_URL: URL_APP }), /SESSION_SECRET/);
+});
+
+test('en producción, sin PUBLIC_URL la aplicación no arranca (los enlaces de los correos no dependen de Host)', () => {
+  assert.throws(
+    () => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: SECRETO, DATABASE_URL: URL_BD }),
+    /Faltan variables de entorno obligatorias en producción: PUBLIC_URL/,
+  );
+  const config = loadConfig({ NODE_ENV: 'production', SESSION_SECRET: SECRETO, DATABASE_URL: URL_BD, PUBLIC_URL: `${URL_APP}/` });
+  assert.equal(config.publicUrl, URL_APP);
+  // En local sigue siendo opcional
+  assert.equal(loadConfig({}).publicUrl, null);
 });
 
 test('en producción, un SESSION_SECRET demasiado corto se rechaza', () => {
   assert.throws(
-    () => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'corto', DATABASE_URL: URL_BD }),
+    () => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'corto', DATABASE_URL: URL_BD, PUBLIC_URL: URL_APP }),
     /al menos 32 caracteres/,
   );
 });
 
 test('los valores se leen de las variables de entorno', () => {
-  const config = loadConfig({ NODE_ENV: 'production', SESSION_SECRET: SECRETO, DATABASE_URL: URL_BD, PORT: '8080' });
+  const config = loadConfig({
+    NODE_ENV: 'production', SESSION_SECRET: SECRETO, DATABASE_URL: URL_BD, PUBLIC_URL: URL_APP, PORT: '8080',
+  });
   assert.equal(config.isProduction, true);
   assert.equal(config.sessionSecret, SECRETO);
   assert.equal(config.databaseUrl, URL_BD);

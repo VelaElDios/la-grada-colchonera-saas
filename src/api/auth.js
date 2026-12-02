@@ -16,6 +16,7 @@ const destroy = (session) => new Promise((resolve, reject) => {
 
 /**
  * URL pública de la aplicación: la configurada (PUBLIC_URL) o la de la propia petición.
+ * En producción PUBLIC_URL es obligatoria (loadConfig), así que la cabecera Host solo se usa en local.
  * Detrás del proxy HTTPS de Cloud Run, req.protocol es "https" gracias a "trust proxy".
  */
 function publicBaseUrl(req, publicUrl) {
