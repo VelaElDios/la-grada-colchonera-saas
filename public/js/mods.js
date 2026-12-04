@@ -1,7 +1,7 @@
 // Mods del juego (Ajustes → Mods). Un mod cambia la identidad del juego entera: su plantilla, sus equipaciones y
 // sus entrenadores (el `pack` de config.js) y el tema visual de toda la web (atributo `data-mod-theme` en <html>,
-// ver css/mod-albacete.css). Solo puede haber uno activo; por defecto NINGUNO, así que el juego arranca siempre
-// con su identidad original del Atlético de Madrid.
+// ver css/mod-albacete.css y css/mod-real-murcia.css). Solo puede haber uno activo; por defecto NINGUNO, así que el
+// juego arranca siempre con su identidad original del Atlético de Madrid.
 //
 // Se guarda solo en este navegador (localStorage). No importa nada del juego para poder cargarse al arrancar la web
 // (la cabecera ya sale con el tema) sin descargar el motor.
@@ -18,6 +18,15 @@ export const MODS = {
     pack: 'alba', // clave en PACKS (config.js): jugadores, equipaciones y entrenadores que se usan con el mod
     tema: 'albacete', // valor de data-mod-theme
     descripcion: 'Convierte La Grada en la grada del Carlos Belmonte: 14 jugadores del Alba con su retrato, sus equipaciones (blanca, negra y dorada, granate y la retro del 91), los entrenadores Benito Floro y César Ferrando y un tema visual completo en blanco, negro carbón y oro.',
+    incluye: ['14 jugadores', '4 equipaciones', '2 entrenadores', '4 logros', 'Tema visual'],
+  },
+  realmurcia: {
+    id: 'realmurcia',
+    nombre: 'Real Murcia — Orgullo grana',
+    corto: 'Murcia',
+    pack: 'murcia', // clave en PACKS (config.js): jugadores, equipaciones y entrenadores que se usan con el mod
+    tema: 'realmurcia', // valor de data-mod-theme
+    descripcion: 'Convierte La Grada en la grada del Murcia: 14 jugadores con su retrato, sus equipaciones (grana, blanca, negra con oro y la del centenario), los entrenadores Mario Simón y David Vidal y un tema visual completo en grana, crema, verde y oro.',
     incluye: ['14 jugadores', '4 equipaciones', '2 entrenadores', '4 logros', 'Tema visual'],
   },
 };

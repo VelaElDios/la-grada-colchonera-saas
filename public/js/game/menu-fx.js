@@ -3,6 +3,7 @@
 // Solo se toca el DOM dentro de las funciones (nunca al importar), así el módulo se puede cargar en node:test.
 // Todo lo que se mueve respeta `reducido` (prefers-reduced-motion): sin desplazamientos, como mucho fundidos.
 import { LEMAS_ALBA } from './pack-alba.js';
+import { LEMAS_MURCIA } from './pack-murcia.js';
 
 const TAU = Math.PI * 2;
 const SUAVE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
@@ -33,6 +34,7 @@ export const LEMAS = {
   cholo: 'Partido a partido. Y si se cree y se trabaja, se puede.',
   aragones: 'Ganar, y ganar, y ganar, y volver a ganar.',
   ...LEMAS_ALBA, // los míster del DLC del Alba
+  ...LEMAS_MURCIA, // los míster del DLC del Murcia
 };
 
 /** Consejo número `n` para un entrenador: cada cinco, su lema. */
@@ -72,12 +74,16 @@ const COLORES = [
   ['#f5f7ff', '#b9c0dc'], ['#ff4d63', '#b3283a'], ['#2c3f9e', '#1a2563'],
 ];
 
-/** Colores del confeti según el tema: rojiblanco (el juego original) o, con el mod del Alba, blanco, negro y oro. */
+/** Colores del confeti según el tema: rojiblanco (el juego original), con el Alba (blanco, negro y oro) o con el Murcia (grana, crema, verde y oro). */
 export const PALETAS_PAPELITOS = {
   atleti: COLORES,
   albacete: [
     ['#f5f5f2', '#bdbab2'], ['#f5f5f2', '#bdbab2'], ['#1c1c1f', '#050506'],
     ['#1c1c1f', '#050506'], ['#d4af37', '#8f7420'], ['#8a1c2b', '#5a111b'],
+  ],
+  realmurcia: [
+    ['#a6192e', '#6d0f1e'], ['#a6192e', '#6d0f1e'], ['#f4e9d8', '#cbbca4'],
+    ['#d4af37', '#8f7420'], ['#2f9e63', '#1c6b42'], ['#f4e9d8', '#cbbca4'],
   ],
 };
 

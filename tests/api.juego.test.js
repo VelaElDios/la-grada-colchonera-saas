@@ -293,6 +293,76 @@ describe('API /api/juego', () => {
     assert.equal(fila.alias, 'Niño Torres');
     assert.equal(fila.avatar, `p:${mio}`);
   });
+
+  test('DLC del Murcia: activar, fichar, avatar y logros del servidor (incluido Pedro León vs. Mourinho)', async () => {
+    assert.equal((await srv.request('POST', '/juego/packs/murcia/activar', { body: {} })).status, 401);
+    const { cookie } = await nuevoUsuario('murcia');
+    const antes = (await get(cookie, '/perfil')).body;
+    assert.deepEqual(antes.packs.murcia, { tengo: 0, total: 14, activo: false });
+    assert.equal(antes.packs.atleti.activo, true);
+    assert.equal((await post(cookie, '/packs/inventado/activar')).status, 400);
+    assert.equal((await post(cookie, '/packs/atleti/activar')).status, 400, 'el Atleti no es un DLC');
+    // Fichar en el Murcia sin activarlo no se puede
+    assert.equal((await post(cookie, '/contratar', { pack: 'murcia' })).status, 409);
+
+    const res = await post(cookie, '/packs/murcia/activar');
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.nuevos.length, 4);
+    assert.deepEqual(res.body.perfil.packs.murcia, { tengo: 4, total: 14, activo: true });
+    assert.equal(Object.keys(res.body.perfil.jugadores).length, 8);
+    const otraVez = await post(cookie, '/packs/murcia/activar');
+    assert.deepEqual(otraVez.body.nuevos, []);
+    assert.equal(Object.keys(otraVez.body.perfil.jugadores).length, 8);
+
+    // Partida con un jugador y un entrenador del Murcia: dos logros y sus dos equipaciones
+    const ini = await post(cookie, '/partidas', { personaje: res.body.nuevos[0], entrenador: 'murciavidal' });
+    assert.equal(ini.status, 201, JSON.stringify(ini.body));
+    reloj += 600 * 1000;
+    const fin = await post(cookie, `/partidas/${ini.body.partidaId}/fin`, { tiempo: 600, nivel: 30, jefes: 6, bajas: 400, logros: ['murciaOrgulloGrana', 'murciaNuevaCondomina'] });
+    assert.equal(fin.status, 200, JSON.stringify(fin.body));
+    assert.deepEqual(fin.body.recompensas.logrosNuevos.sort(), ['murciaNuevaCondomina', 'murciaOrgulloGrana']);
+    assert.ok(fin.body.perfil.logros.murciaOrgulloGrana && fin.body.perfil.logros.murciaNuevaCondomina);
+    assert.ok(fin.body.perfil.equipaciones.includes('murciaSegunda') && fin.body.perfil.equipaciones.includes('murciaTercera'));
+
+    // Con las fichas ganadas se ficha en el Murcia (y sale uno del Murcia)
+    const contrato = await post(cookie, '/contratar', { pack: 'murcia' });
+    assert.equal(contrato.status, 200, JSON.stringify(contrato.body));
+    const { PERSONAJES } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'public', 'js', 'game', 'config.js')).href);
+    assert.equal(PERSONAJES[contrato.body.fichado].pack, 'murcia');
+    assert.equal(contrato.body.perfil.packs.murcia.tengo, 5);
+    assert.equal((await post(cookie, '/contratar', { pack: 'inventado' })).status, 400);
+
+    // Avatar: un jugador del Murcia fichado vale (200), uno sin fichar no (400) y un entrenador del Murcia sí
+    const put = (c, body) => srv.request('PUT', '/juego/identidad', { cookie: c, body });
+    assert.equal((await put(cookie, { avatar: `p:${contrato.body.fichado}` })).status, 200);
+    assert.equal((await put(cookie, { avatar: 'e:murciamariosimon' })).status, 200);
+    const sinFichar = Object.keys(PERSONAJES).find((k) => PERSONAJES[k].pack === 'murcia' && !contrato.body.perfil.jugadores[k]);
+    assert.ok(sinFichar, 'queda algún jugador del Murcia sin fichar');
+    assert.equal((await put(cookie, { avatar: `p:${sinFichar}` })).status, 400);
+
+    // Aislamiento: otra cuenta sin el pack no puede fichar en el Murcia
+    const otra = await nuevoUsuario('sinmurcia');
+    assert.equal((await post(otra.cookie, '/contratar', { pack: 'murcia' })).status, 409);
+    assert.deepEqual((await get(otra.cookie, '/perfil')).body.packs.murcia, { tengo: 0, total: 14, activo: false });
+
+    // Servidor y Pedro León: acepta jugador correcto + 2 jefes y rechaza a otro jugador
+    const adminEmail = 'adminmurcia@grada.es';
+    await srv.seedUser({ email: adminEmail, password: 'aupa-atleti', role: 'admin' });
+    const admin = (await srv.request('POST', '/auth/login', { body: { email: adminEmail, password: 'aupa-atleti' } })).cookie;
+    await post(admin, '/desbloquear');
+    const pIni = await post(admin, '/partidas', { personaje: 'murciapedroleon', entrenador: 'murciamariosimon' });
+    assert.equal(pIni.status, 201, JSON.stringify(pIni.body));
+    reloj += 600 * 1000;
+    const pFin = await post(admin, `/partidas/${pIni.body.partidaId}/fin`, { tiempo: 600, nivel: 30, jefes: 2, bajas: 400, logros: ['murciaPedroLeonMourinho'] });
+    assert.equal(pFin.status, 200, JSON.stringify(pFin.body));
+    assert.ok(pFin.body.recompensas.logrosNuevos.includes('murciaPedroLeonMourinho'));
+    const otroIni = await post(admin, '/partidas', { personaje: 'murciaacciari', entrenador: 'murciamariosimon' });
+    assert.equal(otroIni.status, 201, JSON.stringify(otroIni.body));
+    reloj += 600 * 1000;
+    const otroFin = await post(admin, `/partidas/${otroIni.body.partidaId}/fin`, { tiempo: 600, nivel: 30, jefes: 2, bajas: 400, logros: ['murciaPedroLeonMourinho'] });
+    assert.equal(otroFin.status, 200, JSON.stringify(otroFin.body));
+    assert.ok(!otroFin.body.recompensas.logrosNuevos.includes('murciaPedroLeonMourinho'), 'con otro jugador no se acepta');
+  });
 });
 
 test('bajasPosibles: una partida larga real (unos 50 rivales por segundo pasado el minuto 20) entra en el tope', async () => {

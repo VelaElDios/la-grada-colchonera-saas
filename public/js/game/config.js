@@ -4,6 +4,9 @@
 import {
   PACK_ALBA, PERSONAJES_ALBA, FICHAS_ALBA, RAREZA_ALBA, ENTRENADORES_ALBA, SELECCIONES_ALBA,
 } from './pack-alba.js';
+import {
+  PACK_MURCIA, PERSONAJES_MURCIA, FICHAS_MURCIA, RAREZA_MURCIA, ENTRENADORES_MURCIA, SELECCIONES_MURCIA,
+} from './pack-murcia.js';
 
 export const MUNDO = {
   duracionOleada: 30, // segundos por oleada
@@ -134,6 +137,7 @@ export const SELECCIONES = {
   Dinamarca: { camiseta: { c: '#c8102e', c2: '#ffffff', p: 'cuello' }, pantalon: '#ffffff', medias: '#c8102e', colores: ['#c8102e', '#ffffff'] },
   Gales: { camiseta: { c: '#c8102e', c2: '#0a8f4a', p: 'cuello' }, pantalon: '#c8102e', medias: '#c8102e', colores: ['#c8102e', '#ffffff', '#0a8f4a'] },
   ...SELECCIONES_ALBA, // las de los jugadores del DLC del Alba (Costa Rica, Ucrania)
+  ...SELECCIONES_MURCIA, // Honduras, para Roberto «Macho» Figueroa (DLC del Murcia)
 };
 /** En el Mundial cada equipo rival juega como una selección (y no repite la tuya: entonces sale Dinamarca). */
 export const SELECCION_DE_EQUIPO = {
@@ -566,8 +570,9 @@ const RAREZA_DE = {
   comun: ['musso', 'grbic', 'lenglet', 'pubill', 'molina', 'grimaldo', 'lodi', 'barrios', 'baena', 'lee', 'lookman', 'giuliano'],
 };
 // ---------------------------------------------------------------------------------------------
-// Packs: el Atleti (el juego de siempre) y el DLC del Albacete Balompié (ver pack-alba.js). Cada jugador,
-// entrenador y equipación lleva su `pack`; los rivales, los jefes y el equilibrio son comunes a todos.
+// Packs: el Atleti (el juego de siempre), el DLC del Albacete Balompié (ver pack-alba.js) y el DLC del
+// Real Murcia (ver pack-murcia.js). Cada jugador, entrenador y equipación lleva su `pack`; los rivales,
+// los jefes y el equilibrio son comunes a todos.
 // ---------------------------------------------------------------------------------------------
 
 export const PACKS = {
@@ -576,15 +581,17 @@ export const PACKS = {
     primera: 'La rojiblanca de toda la vida.',
   },
   alba: PACK_ALBA,
+  murcia: PACK_MURCIA,
 };
 export const PACK_BASE = 'atleti';
 
 Object.values(PERSONAJES).forEach((p) => { p.pack = PACK_BASE; });
 Object.assign(PERSONAJES, PERSONAJES_ALBA);
+Object.assign(PERSONAJES, PERSONAJES_MURCIA);
 
-[RAREZA_DE, RAREZA_ALBA].forEach((tabla) => Object.entries(tabla).forEach(([r, claves]) => claves.forEach((k) => { if (PERSONAJES[k]) PERSONAJES[k].rareza = r; })));
+[RAREZA_DE, RAREZA_ALBA, RAREZA_MURCIA].forEach((tabla) => Object.entries(tabla).forEach(([r, claves]) => claves.forEach((k) => { if (PERSONAJES[k]) PERSONAJES[k].rareza = r; })));
 
-[FICHAS, FICHAS_ALBA].forEach((tabla) => Object.entries(tabla).forEach(([clave, [nacionalidad, epoca, descripcion]]) => {
+[FICHAS, FICHAS_ALBA, FICHAS_MURCIA].forEach((tabla) => Object.entries(tabla).forEach(([clave, [nacionalidad, epoca, descripcion]]) => {
   if (PERSONAJES[clave]) Object.assign(PERSONAJES[clave], { nacionalidad, epoca, descripcion });
 }));
 
@@ -635,6 +642,7 @@ export const ENTRENADORES = {
 };
 Object.values(ENTRENADORES).forEach((e) => { e.pack = PACK_BASE; });
 Object.assign(ENTRENADORES, ENTRENADORES_ALBA); // Benito Floro y César Ferrando (DLC del Alba)
+Object.assign(ENTRENADORES, ENTRENADORES_MURCIA); // Mario Simón y David Vidal (DLC del Murcia)
 
 // ---------------------------------------------------------------------------------------------
 // Rivales: 16 equipos famosos con jugadores genéricos. Cada equipo se desbloquea en una oleada.

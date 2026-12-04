@@ -478,7 +478,7 @@ public/
   js/ui/vistas/        Una vista por módulo: inicio, entrar, registro, perfil, admin, jugar y 404
   js/api.js            Cliente de comunicación con la API (único sitio con fetch, timeout de 15 s)
   js/game/             El juego: simulación pura, dibujo en canvas, HUD, sonido, logros y club
-tests/                 338 pruebas automatizadas (unitarias, de API, de base de datos y del juego)
+tests/                 367 pruebas automatizadas (unitarias, de API, de base de datos y del juego)
 docs/                  Bundle documental: index, log, arquitectura, requisitos, decisiones, procesos, sprints, juego y capturas
 memoria/               Memoria del proyecto en LuaLaTeX
 scripts/               Preparación de Google Cloud y modo pruebas del juego
@@ -539,8 +539,8 @@ Todas las rutas están bajo `/api`, reciben y devuelven JSON y usan la cookie de
 | GET | `/api/juego/perfil` | Sesión | Tu club: plantilla, entrenamiento, fichas, puntos, logros y equipaciones |
 | POST | `/api/juego/partidas` | Sesión | Empieza una partida (`{ personaje, entrenador }`): `201 { partidaId }` |
 | POST | `/api/juego/partidas/:id/fin` | Sesión | Termina la partida (`{ tiempo, nivel, jefes, bajas, logros }`): valida el resultado y devuelve recompensas, récord y logros nuevos |
-| POST | `/api/juego/contratar` | Sesión | Gasta una ficha de contrato y ficha a un jugador nuevo (`{ pack }` opcional: `atleti` por defecto o `alba`; `409` sin fichas o con el DLC sin activar) |
-| POST | `/api/juego/packs/:pack/activar` | Sesión | Prepara el pack de un mod (`alba`): el club recibe su equipo inicial una sola vez (lo llama el juego al activar el mod en Ajustes → Mods) |
+| POST | `/api/juego/contratar` | Sesión | Gasta una ficha de contrato y ficha a un jugador nuevo (`{ pack }` opcional: `atleti` por defecto, `alba` o `murcia`; `409` sin fichas o con el DLC sin activar) |
+| POST | `/api/juego/packs/:pack/activar` | Sesión | Prepara el pack de un mod (`alba` o `murcia`): el club recibe su equipo inicial una sola vez (lo llama el juego al activar el mod en Ajustes → Mods) |
 | POST | `/api/juego/entrenar` | Sesión | Gasta un punto de entrenamiento (`{ personaje, estadistica }`) |
 | PUT | `/api/juego/identidad` | Sesión | Mote y avatar (`{ "apodo": "...", "avatar": "p:koke" \| "e:cholo" }`): `409` si el mote ya lo tiene otro |
 | GET | `/api/juego/ranking` | Sesión | Ranking de la grada (mote y avatar de cada uno, nunca el correo) |
@@ -636,7 +636,7 @@ No hace falta tener PostgreSQL: en local, las pruebas de base de datos usan `pg-
 TEST_DATABASE_URL=postgresql://usuario:clave@localhost:5432/grada_test npm test
 ```
 
-Son **338 pruebas** en 32 ficheros (más el recorrido con PostgreSQL real, que solo se ejecuta en el CI). Muchas comprueban casos de error, no solo el camino feliz.
+Son **367 pruebas** en 34 ficheros (más el recorrido con PostgreSQL real, que solo se ejecuta en el CI). Muchas comprueban casos de error, no solo el camino feliz.
 
 | Fichero | Pruebas | Qué comprueba |
 |---|---:|---|
@@ -653,8 +653,9 @@ Son **338 pruebas** en 32 ficheros (más el recorrido con PostgreSQL real, que s
 | `tokenSigner.test.js` · `mailer.test.js` · `migrate.test.js` | 3 + 3 + 3 | Tokens firmados, correo por SMTP o por el registro, migraciones que no se repiten |
 | `bootstrap.test.js` · `health.test.js` | 2 + 1 | Arranque con memoria o PostgreSQL y comprobación de salud |
 | `api.database.test.js` | (CI) | Recorrido completo con PostgreSQL real: registro, inicio de sesión y sesión guardada en la base de datos |
-| **Juego:** `juego-club` · `juego-movilidad` · `api.juego` · `juego-personajes` · `juego-habilidades` · `juego-ultras` · `juego-logros` · `game` · `juegoRepository` | 27 · 22 · 15 · 14 · 14 · 13 · 13 · 10 · 8 | Simulación (paso fijo, semilla), mundo y colisiones, personajes, habilidades, ultras, jefes, logros, club, ranking y validación anti-trampas en el servidor |
+| **Juego:** `juego-club` · `juego-movilidad` · `api.juego` · `juego-personajes` · `juego-habilidades` · `juego-ultras` · `juego-logros` · `game` · `juegoRepository` | 27 · 22 · 19 · 14 · 14 · 13 · 13 · 10 · 8 | Simulación (paso fijo, semilla), mundo y colisiones, personajes, habilidades, ultras, jefes, logros, club, ranking y validación anti-trampas en el servidor |
 | `juego-pack-alba.test.js` | 8 | DLC del Albacete Balompié: sus 14 jugadores, entrenadores (ultis de onda y de furia), equipaciones y logros, que el Atleti, los rivales y los jefes siguen igual, el club por packs y la API para activar el DLC y fichar en él |
+| `juego-pack-murcia.test.js` | 9 | DLC del Real Murcia: sus 14 jugadores, entrenadores (ultis de onda y de furia), equipaciones y logros (incluido «Pedro León vs. Mourinho» con sus casos negativos), que el Atleti y el Alba siguen igual, el club por packs, avatares del pack y la API para activar el DLC y fichar en él |
 | `mods.test.js` | 8 | Mods (Ajustes → Mods): registro, desactivado por defecto, estado guardado en el navegador, tema `data-mod-theme`, hoja de estilos solo activa con el mod y que el DLC no deja botones ni selectores propios |
 | **Fase 7:** `juego-sprites` · `juego-habilidades-nuevas` · `juego-mapa` · `juego-menu` | 9 · 8 · 5 · 7 | Muñecos chibi de 32×32 sin piernas (cada persona distinta, peinados, barbas, fotogramas, caché), habilidades, pasivas y combinaciones nuevas, mapa (sombras, edificios en su sitio, público animado, texturas repartidas entre fotogramas) y menú animado |
 
@@ -835,6 +836,7 @@ Cerrado el Sprint 1, el profesor dejó libertad para el diseño y fijó que el *
 | **Jugadores** | 36 de la historia del Atleti (4 porteros, 9 defensas, 13 medios y 10 delanteros) con **rareza según lo que fueron en el club**: Leyenda (Oblak, Godín, Koke, Griezmann, Torres, Gabi, Adelardo, Luis Aragonés), Épico (Simeone, Futre, Diego Costa, Forlán, Miranda, Saúl, Courtois, Pantić), Raro (Kun Agüero, Falcao, Julián Álvarez, Llorente, Savić, Trippier, Tiago, Partey) y Común. La posición marca las estadísticas y cada uno puede aprender de 8 a 16 habilidades según su rareza y su forma de jugar |
 | **Entrenadores** | Cholo Simeone (ulti «¡Partido a partido!») y Luis Aragonés (ulti «Furia Roja») |
 | **Mod Albacete Balompié** | Se activa en **Ajustes → Mods** (pestaña nueva; por defecto desactivado, se guarda en el navegador). Con el mod, el juego entero pasa a ser del Alba: plantilla de 14 jugadores (Zalazar y Catali como leyendas, Morientes, Coco, Geli, López Alfaro, Keylor Navas, Molina, Santi Denia, Bjelica, Vallejo, Pacheco, Zozulia y Tomeu Nadal; la primera vez el club recibe gratis su equipo inicial), entrenadores Benito Floro (ulti «¡Queso Mecánico!») y César Ferrando (ulti «Noche en el Belmonte»), 3 equipaciones propias, 4 logros con datos del club y un **tema visual completo** (blanco, negro carbón, oro y granate; `css/mod-albacete.css`). Sin el mod todo es el juego original del Atleti. Rivales, jefes y equilibrio no cambian. Datos en `public/js/game/pack-alba.js` y registro de mods en `public/js/mods.js` |
+| **Mod Real Murcia** | También en **Ajustes → Mods**, excluyente con el del Alba. Convierte el juego en la grada del Murcia: 14 jugadores (Pedro León, Acciari, Aquino, Figueroa y Vidaña como leyendas; Juanmi, Paco Peña, Iván Alonso, Kike, Alberto, Richi, Notario, Juanma y Chando; la primera vez el club recibe gratis su equipo inicial), entrenadores Mario Simón (ulti «¡Vamos, Murcia!») y David Vidal (ulti «Empuje grana»), 3 equipaciones propias (blanca, negra con oro y la del centenario), 4 logros (incluido «Pedro León vs. Mourinho») y un **tema visual completo** (grana, crema, verde y oro; `css/mod-real-murcia.css`). Rivales, jefes y equilibrio no cambian. Datos en `public/js/game/pack-murcia.js`, registro en `public/js/mods.js` y notas en [`docs/dlc-real-murcia.md`](docs/dlc-real-murcia.md) |
 | **Habilidades** | 29 armas que se disparan solas, con 5 niveles (gol de carambola, presión alta, la ola, fuera de juego, ruleta, balón, cañonazo de falta, córner, cabezazo, entrada rasante, barrera, chilena, volea, penalti, regate, caño, pared, cántico, VAR, bengala…) y 16 pasivas. Las muy fuertes no suben de nivel hasta cierto minuto |
 | **Combinaciones y ultras** | 29 combinaciones («metas») que se activan al juntar ciertas habilidades y dan bonus; completando varias se consiguen 6 **ULTRAS** (Premio Puskás, Ganador del Balón de Oro, MVP de la Champions, Trofeo Zamora, Bota de Oro histórica y Mejor jugador del Mundial) |
 | **Rivales** | 16 equipos famosos con jugadores genéricos; unos embisten y otros disparan, y aparecen élites (blindado, veloz, furioso) |

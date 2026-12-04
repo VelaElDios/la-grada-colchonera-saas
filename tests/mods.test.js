@@ -1,5 +1,5 @@
 // Pruebas de los mods (Ajustes → Mods): el registro, el estado guardado en el navegador (por defecto desactivado),
-// el tema visual del Albacete Balompié y que el DLC ya no tiene botones ni selectores propios en la interfaz.
+// los temas visuales del Albacete Balompié y del Real Murcia y que los DLC no tienen botones ni selectores propios.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -29,7 +29,7 @@ function raiz() {
   };
 }
 
-test('registro de mods: el del Albacete Balompié apunta a su pack, su tema y dice lo que trae', async () => {
+test('registro de mods: el del Alba y el del Murcia apuntan a su pack, su tema y dicen lo que traen', async () => {
   const { MODS } = await cargar('js', 'mods.js');
   const { PACKS, jugadoresDePack } = await cargar('js', 'game', 'config.js');
   const alba = MODS.albacete;
@@ -39,6 +39,14 @@ test('registro de mods: el del Albacete Balompié apunta a su pack, su tema y di
   assert.equal(jugadoresDePack(alba.pack).length, 14);
   assert.ok(alba.descripcion.length > 60);
   assert.ok(alba.incluye.includes('Tema visual'));
+  const murcia = MODS.realmurcia;
+  assert.equal(murcia.nombre, 'Real Murcia — Orgullo grana');
+  assert.equal(murcia.tema, 'realmurcia');
+  assert.equal(murcia.pack, 'murcia');
+  assert.ok(PACKS[murcia.pack], 'su pack existe en config.js');
+  assert.equal(jugadoresDePack(murcia.pack).length, 14);
+  assert.ok(murcia.descripcion.length > 60);
+  assert.ok(murcia.incluye.includes('Tema visual'));
   for (const m of Object.values(MODS)) assert.ok(PACKS[m.pack] && m.tema && m.nombre, m.id);
 });
 
@@ -52,6 +60,11 @@ test('estado del mod: por defecto desactivado (juego original), se guarda y se q
   assert.equal(modActivo(a), 'albacete');
   assert.equal(packDelMod(modActivo(a)), 'alba');
   assert.deepEqual(JSON.parse(a.getItem('grada.mods')), { activo: 'albacete' });
+
+  assert.equal(ponerMod('realmurcia', a), 'realmurcia', 'solo puede haber uno activo');
+  assert.equal(modActivo(a), 'realmurcia');
+  assert.equal(packDelMod(modActivo(a)), 'murcia');
+  assert.deepEqual(JSON.parse(a.getItem('grada.mods')), { activo: 'realmurcia' });
 
   assert.equal(ponerMod(null, a), null);
   assert.equal(modActivo(a), null);
@@ -67,31 +80,39 @@ test('estado del mod: por defecto desactivado (juego original), se guarda y se q
   assert.equal(ponerMod('albacete', roto), 'albacete');
 });
 
-test('tema visual: data-mod-theme="albacete" con el mod y nada sin él', async () => {
+test('tema visual: data-mod-theme="albacete" o "realmurcia" con el mod y nada sin él', async () => {
   const { aplicarTema } = await cargar('js', 'mods.js');
   const r = raiz();
   aplicarTema('albacete', r);
   assert.equal(r.getAttribute('data-mod-theme'), 'albacete');
+  aplicarTema('realmurcia', r);
+  assert.equal(r.getAttribute('data-mod-theme'), 'realmurcia');
   aplicarTema(null, r);
   assert.equal(r.getAttribute('data-mod-theme'), null, 'al desactivarlo vuelve el tema original');
   aplicarTema('inventado', r);
   assert.equal(r.getAttribute('data-mod-theme'), null);
 });
 
-test('la hoja del tema se carga en la web, solo actúa con el mod activo y cambia la paleta entera', () => {
+test('las hojas de tema se cargan en la web, solo actúan con su mod activo y cambian la paleta entera', () => {
   const html = leer('index.html');
-  assert.match(html, /href="\/css\/mod-albacete\.css"/);
-  assert.ok(html.indexOf('mod-albacete.css') > html.indexOf('juego.css'), 'va después para poder sobrescribir');
-  const css = leer('css', 'mod-albacete.css');
-  // Cada regla empieza por el selector del tema: sin el atributo no se aplica nada
-  const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.trim()).filter((r) => r.includes('{'));
-  assert.ok(reglas.length > 15);
-  for (const regla of reglas) {
-    const selectores = regla.slice(0, regla.indexOf('{')).split(',').map((x) => x.trim());
-    selectores.forEach((sel) => assert.ok(sel.startsWith(':root[data-mod-theme="albacete"]'), `regla sin el selector del tema: ${sel}`));
-  }
-  for (const v of ['--rojo', '--acento', '--marino', '--azul-800', '--azul-700', '--velo-rgb', '--rojo-club-rgb']) {
-    assert.match(css, new RegExp(`${v}:`), `el tema redefine ${v}`);
+  const temas = [
+    ['albacete', 'mod-albacete.css'],
+    ['realmurcia', 'mod-real-murcia.css'],
+  ];
+  for (const [tema, hoja] of temas) {
+    assert.match(html, new RegExp(`href="/css/${hoja.replace('.', '\\.')}"`));
+    assert.ok(html.indexOf(hoja) > html.indexOf('juego.css'), `${hoja} va después para poder sobrescribir`);
+    const css = leer('css', hoja);
+    // Cada regla empieza por el selector del tema: sin el atributo no se aplica nada
+    const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.trim()).filter((r) => r.includes('{'));
+    assert.ok(reglas.length > 15);
+    for (const regla of reglas) {
+      const selectores = regla.slice(0, regla.indexOf('{')).split(',').map((x) => x.trim());
+      selectores.forEach((sel) => assert.ok(sel.startsWith(`:root[data-mod-theme="${tema}"]`), `regla sin el selector del tema ${tema}: ${sel}`));
+    }
+    for (const v of ['--rojo', '--acento', '--marino', '--azul-800', '--azul-700', '--velo-rgb', '--rojo-club-rgb']) {
+      assert.match(css, new RegExp(`${v}:`), `el tema ${tema} redefine ${v}`);
+    }
   }
   // Y esas variables existen en la paleta original con el valor de siempre (el Atleti no cambia)
   const tokens = leer('css', 'tokens.css');
@@ -126,19 +147,24 @@ test('Ajustes tiene las pestañas General y Mods con el interruptor, y el DLC ya
 
 test('confeti del menú con los colores del tema', async () => {
   const { PALETAS_PAPELITOS, crearPapelitos } = await cargar('js', 'game', 'menu-fx.js');
-  assert.ok(PALETAS_PAPELITOS.atleti.length && PALETAS_PAPELITOS.albacete.length);
+  assert.ok(PALETAS_PAPELITOS.atleti.length && PALETAS_PAPELITOS.albacete.length && PALETAS_PAPELITOS.realmurcia.length);
   assert.ok(PALETAS_PAPELITOS.albacete.flat().includes('#d4af37'), 'oro del Alba');
   assert.ok(!PALETAS_PAPELITOS.albacete.flat().includes('#d4152f'), 'sin rojo del Atleti');
-  assert.equal(typeof crearPapelitos({ paleta: () => PALETAS_PAPELITOS.albacete }), 'object');
+  assert.ok(PALETAS_PAPELITOS.realmurcia.flat().includes('#a6192e'), 'grana del Murcia');
+  assert.ok(PALETAS_PAPELITOS.realmurcia.flat().includes('#d4af37'), 'oro del Murcia');
+  assert.ok(!PALETAS_PAPELITOS.realmurcia.flat().includes('#d4152f'), 'sin rojo del Atleti');
+  assert.equal(typeof crearPapelitos({ paleta: () => PALETAS_PAPELITOS.realmurcia }), 'object');
 });
 
-test('sin mod, la vitrina de logros no enseña los del Alba', async () => {
+test('sin mod, la vitrina de logros no enseña los de los DLC', async () => {
   const { htmlLogros } = await cargar('js', 'game', 'fin-ui.js');
   const { LOGROS } = await cargar('js', 'game', 'logros.js');
   const originales = Object.keys(LOGROS).filter((k) => !LOGROS[k].pack);
   const sin = htmlLogros({}, originales);
   assert.match(sin.cuenta, new RegExp(`0 de ${originales.length} conseguidos`));
   assert.doesNotMatch(sin.html, /Queso Mecánico|Belmonte|Alba/);
+  assert.doesNotMatch(sin.html, /Pedro León vs|Nueva Condomina|Orgullo grana|Memoria del centenario/);
   const con = htmlLogros({}, Object.keys(LOGROS));
   assert.match(con.html, /El Queso Mecánico/);
+  assert.match(con.html, /Nueva Condomina/);
 });
