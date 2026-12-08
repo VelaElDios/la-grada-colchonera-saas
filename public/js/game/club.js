@@ -73,12 +73,13 @@ export function perfilNuevo(azar) {
   return { version: 1, jefesTotal: 0, fichasUsadas: 0, partidas: 0, jugadores };
 }
 
-export const fichasGanadas = (perfil) => Math.floor(perfil.jefesTotal / JEFES_POR_FICHA);
+/** Fichas ganadas: 1 por cada 3 jefes y las de los desafíos diarios reclamados (`fichasExtra`). */
+export const fichasGanadas = (perfil) => Math.floor(perfil.jefesTotal / JEFES_POR_FICHA) + (perfil.fichasExtra || 0);
 export const fichasDisponibles = (perfil) => Math.max(0, fichasGanadas(perfil) - perfil.fichasUsadas);
 
 export const puntosGastados = (ficha) => ESTADISTICAS.reduce((s, k) => s + (ficha.stats[k] || 0), 0);
-/** Puntos ganados en total: 1 por cada 3 jefes y los de las bajas. */
-export const puntosGanados = (ficha) => Math.floor(ficha.jefes / JEFES_POR_PUNTO) + puntosPorBajas(ficha.bajas || 0);
+/** Puntos ganados en total: 1 por cada 3 jefes, los de las bajas y los de los desafíos diarios (`puntosExtra`). */
+export const puntosGanados = (ficha) => Math.floor(ficha.jefes / JEFES_POR_PUNTO) + puntosPorBajas(ficha.bajas || 0) + (ficha.puntosExtra || 0);
 export const puntosLibres = (ficha) => Math.max(0, puntosGanados(ficha) - puntosGastados(ficha));
 
 // --- Packs (DLC) ------------------------------------------------------------------------------

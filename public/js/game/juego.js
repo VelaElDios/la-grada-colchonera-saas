@@ -26,6 +26,8 @@ import {
 import { animarFirma } from './firma.js';
 import { enviarConReintentos, motivoSinGuardar } from './envio.js';
 import { htmlEstadisticas, htmlLogros } from './fin-ui.js';
+import { porReclamar } from './desafios.js';
+import { htmlDesafios } from './desafios-ui.js';
 import {
   LOGROS, EQUIPACIONES, logrosDePartida, logroDeEquipacion, equipacionDePack,
 } from './logros.js';
@@ -122,28 +124,31 @@ const PLANTILLA = `
         <span class="entrada__talon" aria-hidden="true"></span>
         <span class="entrada__cuerpo"><small class="entrada__sup" aria-hidden="true">Entrada · Fondo Sur</small><strong>Jugar</strong><small>Sal al campo y aguanta</small></span>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="vestuario" style="--c:#ff4d63; --i:1">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="desafios" style="--c:#ff9f43; --i:1">
+        ${icono('reloj', 26)}<span><strong>Desafíos</strong><small>Retos de hoy con premio</small></span><b class="menu-item__aviso" data-campo="aviso-desafios" hidden></b>
+      </button>
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="vestuario" style="--c:#ff4d63; --i:2">
         ${icono('camiseta', 26)}<span><strong>Vestuario</strong><small>Elige a tu jugador</small></span>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="entrenamiento" style="--c:#3ddc97; --i:2">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="entrenamiento" style="--c:#3ddc97; --i:3">
         ${icono('mas', 26)}<span><strong>Entrenamiento</strong><small>Sube vida, defensa, disparo y suerte</small></span><b class="menu-item__aviso" data-campo="aviso-puntos" hidden></b>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="contratar" style="--c:#ffc23d; --i:3">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="contratar" style="--c:#ffc23d; --i:4">
         ${icono('estrellaLlena', 26)}<span><strong>Contratar</strong><small>Canjea fichas por fichajes</small></span><b class="menu-item__aviso" data-campo="aviso-fichas" hidden></b>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="logros" style="--c:#ffd166; --i:4">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="logros" style="--c:#ffd166; --i:5">
         ${icono('trofeo', 26)}<span><strong>Logros</strong><small>Hazañas y datos rojiblancos</small></span><b class="menu-item__aviso" data-campo="aviso-logros" hidden></b>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="combos" style="--c:#b784ff; --i:5">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="combos" style="--c:#b784ff; --i:6">
         ${icono('estrella', 26)}<span><strong>Combinaciones</strong><small>Las metas: qué juntar</small></span>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="direccion" style="--c:#5cc8ff; --i:6">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="direccion" style="--c:#5cc8ff; --i:7">
         ${icono('pizarra', 26)}<span><strong>Dirección</strong><small>Elige a tu entrenador</small></span>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="ranking" style="--c:#4de0e0; --i:7">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="ranking" style="--c:#4de0e0; --i:8">
         ${icono('trofeo', 26)}<span><strong>Ranking</strong><small>Los mejores de la grada</small></span>
       </button>
-      <button type="button" class="menu-item menu-item--baldosa" data-accion="ajustes" style="--c:#aab4d6; --i:8">
+      <button type="button" class="menu-item menu-item--baldosa" data-accion="ajustes" style="--c:#aab4d6; --i:9">
         ${icono('ajustes', 26)}<span><strong>Ajustes</strong><small>Sonido, gráficos, controles y mods</small></span>
       </button>
     </nav>
@@ -178,6 +183,16 @@ const PLANTILLA = `
       <h2 id="juego-t-logros" class="pantalla__titulo">La vitrina rojiblanca <span class="combos__cuenta" data-campo="logros-cuenta"></span></h2>
       <p class="pantalla__texto">Cada logro esconde un dato de la historia del Atleti, y algunos desbloquean <strong>equipaciones</strong> para el Vestuario.</p>
       <ul class="logros" data-campo="logros"></ul>
+      <div class="pantalla__acciones"><button type="button" class="btn btn--primario" data-accion="hub" data-enfoque>${icono('volver', 18)} Volver</button></div>
+    </div>
+  </section>
+
+  <section class="pantalla" data-pantalla="desafios" role="dialog" aria-modal="true" aria-labelledby="juego-t-desafios" hidden>
+    <div class="pantalla__caja pantalla__caja--ancha">
+      <p class="pantalla__sobretitulo">Desafíos diarios</p>
+      <h2 id="juego-t-desafios" class="pantalla__titulo">Los retos de hoy <span class="combos__cuenta" data-campo="desafios-cuenta"></span></h2>
+      <p class="pantalla__texto">Cambian cada día a medianoche. El progreso lo cuenta el servidor al terminar cada partida y los premios (<strong>fichas de contrato</strong> o <strong>puntos de entrenamiento</strong>) se recogen aquí.</p>
+      <div data-campo="desafios" aria-live="polite"></div>
       <div class="pantalla__acciones"><button type="button" class="btn btn--primario" data-accion="hub" data-enfoque>${icono('volver', 18)} Volver</button></div>
     </div>
   </section>
@@ -396,8 +411,8 @@ const TARJETAS = [
   '.detalle__cabecera', '.contrato__ficha', '.resultado--fin > div', '.danos > li', '.recompensas > li',
 ].join(', ');
 
-const PANTALLAS = ['hub', 'identidad', 'logros', 'vestuario', 'entrenamiento', 'contratar', 'combos', 'direccion', 'ranking', 'ajustes', 'ayuda', 'pausa', 'mejora', 'fin'];
-const PANELES_DEL_HUB = new Set(['identidad', 'logros', 'vestuario', 'entrenamiento', 'contratar', 'combos', 'direccion', 'ranking', 'ajustes', 'ayuda']);
+const PANTALLAS = ['hub', 'identidad', 'logros', 'desafios', 'vestuario', 'entrenamiento', 'contratar', 'combos', 'direccion', 'ranking', 'ajustes', 'ayuda', 'pausa', 'mejora', 'fin'];
+const PANELES_DEL_HUB = new Set(['identidad', 'logros', 'desafios', 'vestuario', 'entrenamiento', 'contratar', 'combos', 'direccion', 'ranking', 'ajustes', 'ayuda']);
 
 const textoPartida = (f) => `${formatearTiempo(f.tiempo)} · ${PERSONAJES[f.personaje]?.nombre ?? '—'} · oleada ${f.oleada}`;
 
@@ -634,6 +649,7 @@ export function montarJuego(contenedor, {
     apunta('aviso-puntos', puntos);
     apunta('aviso-fichas', fichas);
     apunta('aviso-logros', club ? Object.keys(club.logros ?? {}).filter((k) => !logrosVistos.has(k)).length : 0);
+    apunta('aviso-desafios', porReclamar(club?.desafios));
     pintarAccesos();
   }
 
@@ -715,6 +731,46 @@ export function montarJuego(contenedor, {
     Object.keys(club?.logros ?? {}).forEach((k) => logrosVistos.add(k));
     try { localStorage.setItem(CLAVE_LOGROS_VISTOS, JSON.stringify([...logrosVistos])); } catch { /* da igual */ }
     pintarAvisosClub();
+  }
+
+  /** Desafíos diarios: lo que devuelve el servidor, con su progreso y el botón de reclamar los completados. */
+  function pintarDesafios() {
+    const { cuenta, html } = htmlDesafios(club?.desafios);
+    q('[data-campo="desafios-cuenta"]').textContent = cuenta;
+    q('[data-campo="desafios"]').innerHTML = html;
+  }
+
+  /** Al abrir la pantalla se piden los del día al servidor: si el menú lleva abierto desde ayer, ya son los nuevos. */
+  async function cargarDesafios() {
+    if (!servidor?.desafios || estadoClub !== 'listo') return;
+    try {
+      club = { ...club, desafios: await servidor.desafios() };
+      if (pantallaActual === 'desafios') pintarDesafios();
+      pintarAvisosClub();
+    } catch (error) {
+      console.error('[grada] no se pudieron cargar los desafíos', error);
+    }
+  }
+
+  /** Recoge el premio de un desafío completado (lo decide y lo guarda el servidor). */
+  async function reclamarDesafio(id) {
+    if (ocupado || estadoClub !== 'listo' || !servidor?.reclamarDesafio) return;
+    ocupado = true;
+    q(`[data-reclamar="${id}"]`)?.setAttribute('disabled', '');
+    try {
+      const r = await servidor.reclamarDesafio(id);
+      aplicarClub(r.perfil);
+      const { fichas = 0, puntos = 0, personaje } = r.recompensa;
+      anunciar(fichas
+        ? `¡Premio recogido! +${fichas} ${fichas === 1 ? 'ficha de contrato' : 'fichas de contrato'}`
+        : `¡Premio recogido! +${puntos} puntos de entrenamiento para ${PERSONAJES[personaje]?.nombre ?? personaje}`);
+      audio.reproducir('logro');
+    } catch (error) {
+      anunciar(error.message || 'No se ha podido recoger el premio');
+    } finally {
+      ocupado = false;
+      pintarDesafios();
+    }
   }
 
   /** Equipaciones del Vestuario: las desbloqueadas se pueden elegir; las demás dicen qué logro piden. */
@@ -1202,7 +1258,7 @@ export function montarJuego(contenedor, {
   function repintarPanel() {
     const pintores = {
       vestuario: pintarVestuario, entrenamiento: pintarEntrenamiento, contratar: pintarContratar, direccion: pintarDireccion,
-      logros: pintarLogros, identidad: pintarIdentidad, ajustes: pintarAjustes,
+      logros: pintarLogros, identidad: pintarIdentidad, ajustes: pintarAjustes, desafios: pintarDesafios,
     };
     pintores[pantallaActual]?.();
     pintarAvisosClub();
@@ -1400,6 +1456,7 @@ export function montarJuego(contenedor, {
     const r = { ...resumen(mundo), muerto: mundo.estado === 'fin' };
     const datos = {
       tiempo: Math.floor(r.tiempo), nivel: r.nivel, jefes: r.jefes, bajas: r.bajas, logros: logrosDePartida(r),
+      jefesVencidos: [...new Set((r.stats?.jefes ?? []).map((j) => j.clave))], // para el desafío del jefe del día
     };
     if (alCerrarPagina) {
       servidor.finalizarAlCerrar?.(p.id, datos);
@@ -1538,6 +1595,7 @@ export function montarJuego(contenedor, {
     else if (panel === 'ajustes') pintarAjustes();
     else if (panel === 'identidad') pintarIdentidad();
     else if (panel === 'logros') pintarLogros();
+    else if (panel === 'desafios') { pintarDesafios(); cargarDesafios(); }
     mostrar(panel);
   }
 
@@ -1978,6 +2036,7 @@ export function montarJuego(contenedor, {
     combos: () => irAlHub('combos'),
     identidad: () => irAlHub('identidad'),
     logros: () => irAlHub('logros'),
+    desafios: () => irAlHub('desafios'),
     direccion: () => irAlHub('direccion'),
     ranking: () => irAlHub('ranking'),
     ajustes: () => irAlHub('ajustes'),
@@ -2034,6 +2093,11 @@ export function montarJuego(contenedor, {
     if (entrenaJugador) {
       seleccionEntrena = entrenaJugador.dataset.entrenaJugador;
       pintarEntrenamiento();
+      return;
+    }
+    const reclamar = ev.target.closest('[data-reclamar]');
+    if (reclamar) {
+      reclamarDesafio(reclamar.dataset.reclamar);
       return;
     }
     const entrenarBtn = ev.target.closest('[data-entrenar]');

@@ -538,7 +538,9 @@ Todas las rutas están bajo `/api`, reciben y devuelven JSON y usan la cookie de
 | DELETE | `/api/users/:id` | Propio o admin | Elimina una cuenta (baja lógica): sale del ranking y su email y su mote quedan libres para una cuenta nueva. Nunca se elimina al último administrador |
 | GET | `/api/juego/perfil` | Sesión | Tu club: plantilla, entrenamiento, fichas, puntos, logros y equipaciones |
 | POST | `/api/juego/partidas` | Sesión | Empieza una partida (`{ personaje, entrenador }`): `201 { partidaId }` |
-| POST | `/api/juego/partidas/:id/fin` | Sesión | Termina la partida (`{ tiempo, nivel, jefes, bajas, logros }`): valida el resultado y devuelve recompensas, récord y logros nuevos |
+| POST | `/api/juego/partidas/:id/fin` | Sesión | Termina la partida (`{ tiempo, nivel, jefes, bajas, logros, jefesVencidos }`): valida el resultado y devuelve recompensas, récord, logros nuevos y desafíos completados |
+| GET | `/api/juego/desafios` | Sesión | Desafíos diarios de hoy con su progreso (cambian a medianoche de España) |
+| POST | `/api/juego/desafios/:id/reclamar` | Sesión | Recoge el premio de un desafío completado hoy: `409` si aún no está completado o ya se reclamó, `404` si no es de hoy |
 | POST | `/api/juego/contratar` | Sesión | Gasta una ficha de contrato y ficha a un jugador nuevo (`{ pack }` opcional: `atleti` por defecto, `alba` o `murcia`; `409` sin fichas o con el DLC sin activar) |
 | POST | `/api/juego/packs/:pack/activar` | Sesión | Prepara el pack de un mod (`alba` o `murcia`): el club recibe su equipo inicial una sola vez (lo llama el juego al activar el mod en Ajustes → Mods) |
 | POST | `/api/juego/entrenar` | Sesión | Gasta un punto de entrenamiento (`{ personaje, estadistica }`) |

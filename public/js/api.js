@@ -88,6 +88,8 @@ export const api = {
   entrenarJugador: (personaje, estadistica) => peticion('POST', '/juego/entrenar', { personaje, estadistica }),
   ponerIdentidad: (cambios) => peticion('PUT', '/juego/identidad', cambios),
   getRankingJuego: (limite = 20) => peticion('GET', `/juego/ranking?limite=${encodeURIComponent(limite)}`),
+  getDesafios: () => peticion('GET', '/juego/desafios'),
+  reclamarDesafio: (id) => peticion('POST', `/juego/desafios/${encodeURIComponent(id)}/reclamar`),
   /** Al cerrar la pestaña en plena partida: envía el resultado sin esperar respuesta (el navegador lo completa solo). */
   finalizarPartidaAlCerrar: (partidaId, resultado) => {
     try {

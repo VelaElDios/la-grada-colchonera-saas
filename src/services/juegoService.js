@@ -27,7 +27,10 @@ function cargarReglas() {
       import(pathToFileURL(path.join(RUTA_JUEGO, 'club.js')).href),
       import(pathToFileURL(path.join(RUTA_JUEGO, 'config.js')).href),
       import(pathToFileURL(path.join(RUTA_JUEGO, 'logros.js')).href),
-    ]).then(([club, config, logros]) => ({ club, config, logros }));
+      import(pathToFileURL(path.join(RUTA_JUEGO, 'desafios.js')).href),
+    ]).then(([club, config, logros, desafios]) => ({
+      club, config, logros, desafios,
+    }));
   }
   return reglasPromesa;
 }
@@ -61,7 +64,7 @@ function createJuegoService({
   /** Lee el perfil (lo crea con el equipo inicial la primera vez), lo transforma y lo guarda con control de versión. */
   async function conPerfil(user, transformar) {
     const reglasJuego = await cargarReglas();
-    const { club } = reglasJuego;
+    const { club, desafios } = reglasJuego;
     for (let intento = 0; intento < MAX_REINTENTOS; intento += 1) {
       let actual = await juegoRepository.getPerfil(user.id);
       if (!actual) {
@@ -69,6 +72,9 @@ function createJuegoService({
         actual = await juegoRepository.getPerfil(user.id);
       }
       const datos = structuredClone(actual.datos);
+      // Los desafíos se renuevan solos al leer el perfil de otro día. Leer no guarda nada: se guarda con la
+      // siguiente escritura (y entretanto se generan igual, porque solo dependen del día, del usuario y de la plantilla)
+      desafios.renovar(datos, desafios.diaDe(ahora()), user.id);
       const resultado = await transformar(datos, reglasJuego);
       if (resultado?.sinCambios || await juegoRepository.guardarPerfil(user.id, datos, actual.version)) {
         return { datos, resultado };
@@ -87,7 +93,7 @@ function createJuegoService({
   }
 
   /** Lo que ve el cliente (sin datos internos como la partida en curso). */
-  function vista(datos, club, config, logros) {
+  function vista(datos, club, config, logros, desafios) {
     const jugadores = {};
     Object.entries(datos.jugadores).forEach(([clave, ficha]) => {
       jugadores[clave] = {
@@ -110,10 +116,14 @@ function createJuegoService({
       packs: club.resumenPacks(datos), // jugadores que tienes de cada pack (Atleti y DLC del Alba) y si está activado
       logros: datos.logros ?? {},
       equipaciones: logros.equipacionesDe(Object.keys(datos.logros ?? {})),
+      desafios: desafios.vistaDesafios(datos.desafios, ahora()),
     };
   }
 
-  const reglas = async (datos) => { const r = await cargarReglas(); return vista(datos, r.club, r.config, r.logros); };
+  const reglas = async (datos) => {
+    const r = await cargarReglas();
+    return vista(datos, r.club, r.config, r.logros, r.desafios);
+  };
 
   return {
     /** Club del usuario. */
@@ -140,14 +150,16 @@ function createJuegoService({
 
     /** Termina la partida: valida el resultado, reparte progreso (jefes → puntos y fichas) y actualiza el ranking. */
     async finalizarPartida(user, partidaId, {
-      tiempo, nivel, jefes, bajas, logros: logrosPedidos = [],
+      tiempo, nivel, jefes, bajas, logros: logrosPedidos = [], jefesVencidos = [],
     } = {}) {
       if (![tiempo, nivel, jefes, bajas].every(entero) || tiempo < 0 || nivel < 1 || jefes < 0 || bajas < 0) {
         throw new ValidationError('Resultado de la partida no válido');
       }
       let record = false;
       let partida;
-      const { datos, resultado } = await conPerfil(user, (d, { club, config, logros }) => {
+      const { datos, resultado } = await conPerfil(user, (d, {
+        club, config, logros, desafios,
+      }) => {
         const lista = enCurso(d);
         const actual = lista.find((p) => p.id === partidaId);
         if (!actual) throw new NotFoundError('No hay una partida en curso con ese identificador');
@@ -178,8 +190,13 @@ function createJuegoService({
         // Logros: los de la partida que se pueden creer con lo que sabe el servidor, y los del club
         const r = { tiempo, nivel, jefes, bajas, personaje: actual.personaje, entrenador: actual.entrenador };
         const logrosNuevos = anotarLogros(d, [...logros.logrosCreibles(logrosPedidos, r), ...logros.logrosDeClub(d, config.PERSONAJES)]);
+        // Desafíos del día: solo cuentan los datos que el servidor ya ha dado por buenos (y los jefes que puede creerse)
+        const hechos = desafios.aplicarPartida(d.desafios, {
+          tiempo, bajas, personaje: actual.personaje, jefesVencidos: desafios.jefesCreibles(jefesVencidos, { tiempo, jefes }),
+        });
         return {
           logrosNuevos,
+          desafiosCompletados: d.desafios.lista.filter((x) => hechos.includes(x.id)).map((x) => ({ id: x.id, texto: desafios.textoDesafio(x) })),
           jefes,
           bajas, // lo que se ha sumado al jugador: el final de la partida lo enseña para que se vea que ha contado
           personaje: actual.personaje,
@@ -196,6 +213,37 @@ function createJuegoService({
         record = true;
       }
       return { recompensas: resultado, record, perfil: await reglas(datos) };
+    },
+
+    /** Desafíos del día con su progreso (se renuevan solos cada día a medianoche de España). */
+    async desafiosDelDia(user) {
+      const { datos } = await conPerfil(user, () => ({ sinCambios: true }));
+      const { desafios } = await cargarReglas();
+      return desafios.vistaDesafios(datos.desafios, ahora());
+    },
+
+    /**
+     * Entrega la recompensa de un desafío completado hoy: fichas de contrato o puntos de entrenamiento para el jugador
+     * del desafío. Se guarda en la misma escritura que lo marca como reclamado (con control de versión), así que no se
+     * puede cobrar dos veces aunque lleguen dos peticiones a la vez.
+     */
+    async reclamarDesafio(user, id) {
+      const { datos, resultado } = await conPerfil(user, (d, { desafios }) => {
+        const desafio = d.desafios.lista.find((x) => x.id === id);
+        if (!desafio) throw new NotFoundError('Ese desafío no está entre los de hoy');
+        if (d.desafios.reclamados.includes(id)) throw new ConflictError('Ya has reclamado la recompensa de este desafío');
+        if (!desafios.completado(d.desafios, desafio)) throw new ConflictError('Todavía no has completado este desafío');
+        const { fichas = 0, puntos = 0 } = desafio.recompensa;
+        if (fichas) d.fichasExtra = (d.fichasExtra || 0) + fichas;
+        if (puntos) {
+          const ficha = d.jugadores[desafio.personaje];
+          if (!ficha) throw new ConflictError('Ese jugador ya no está en tu plantilla');
+          ficha.puntosExtra = (ficha.puntosExtra || 0) + puntos;
+        }
+        d.desafios.reclamados.push(id);
+        return { recompensa: { ...desafio.recompensa, ...(desafio.personaje ? { personaje: desafio.personaje } : {}) } };
+      });
+      return { recompensa: resultado.recompensa, perfil: await reglas(datos) };
     },
 
     /**

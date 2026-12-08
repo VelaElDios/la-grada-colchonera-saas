@@ -16,7 +16,7 @@ Un *survivor* (género popularizado por *Vampire Survivors*) con estética de p�
 ### Cómo se juega (manual de usuario)
 
 1. **Entrar:** con sesión iniciada, `#/jugar` abre el menú del juego. La primera vez pide un **mote** (3 a 16 caracteres, único) y una **cara** para el avatar.
-2. **Menú:** Jugar, Vestuario (elegir jugador y equipación), Entrenamiento, Contratar, Logros, Combinaciones, Dirección (entrenador), Ranking y Ajustes; a la izquierda, tu ficha y tus tiempos.
+2. **Menú:** Jugar, Desafíos (los retos del día), Vestuario (elegir jugador y equipación), Entrenamiento, Contratar, Logros, Combinaciones, Dirección (entrenador), Ranking y Ajustes; a la izquierda, tu ficha y tus tiempos.
 3. **Controles:** WASD o flechas (en el móvil, joystick al arrastrar); `Espacio`/`E` ulti; `Esc`/`P` pausa; `F` pantalla completa; `1`–`3` para elegir mejora.
 4. **Partida:** oleada nueva cada 30 s y un jefe cada cuatro oleadas (cada 2 minutos, el primero a los 1:30). Los rivales sueltan experiencia; al subir de nivel eliges una de tres mejoras (las que completan una combinación salen marcadas con ★).
 5. **Ambientes:** cada 5 minutos cambia la pantalla: pretemporada → Final de la Copa del Rey → Final de Liga → Final de la Champions → Final del Mundial (todos con la camiseta de su selección). Los rivales salen más fuertes y suena la fanfarria de la competición.
@@ -39,6 +39,7 @@ Un *survivor* (género popularizado por *Vampire Survivors*) con estética de p�
 | **Movimiento** | Inercia, *ritmo* al correr (más daño y experiencia), castigo por quedarse quieto, premios por el campo | `FISICA`, `JUGADOR` |
 | **Mundo** | Procedural e infinito por semilla, con ruidos suaves: distritos (ciudad, entrenamiento, parque, prado), estadios con gradas, plazas y tiendas, mesetas con escaleras, barro, lluvia y caminos. Colisión por los pies (vista 3/4) | `TERRENO`, `terreno.js` |
 | **Club** | Plantilla inicial de 4 comunes (un jugador por posición); una ficha de contrato por cada 3 jefes de la cuenta; puntos de entrenamiento por jefes (1 cada 3) y por bajas; estadísticas Vida, Defensa, Disparo y Suerte (máx. 20) | `club.js` |
+| **Desafíos diarios** | Cuatro retos que cambian cada día a medianoche (hora de España): aguantar 5, 7 o 10 minutos en una partida; eliminar 300, 600 o 1000 rivales sumando las partidas del día; superar la oleada 6, 8 o 10 con un jugador concreto de tu plantilla; y derrotar a un jefe de los primeros minutos. Premio: 1 o 2 fichas de contrato, o 2 puntos de entrenamiento para el jugador del reto. El progreso lo suma el servidor al terminar cada partida válida y el premio se recoge en Desafíos (una sola vez); lo no reclamado se pierde al cambiar de día | `desafios.js`, `desafios-ui.js` |
 | **Logros** | 29 con un dato curioso de la historia del Atleti (tabla 9.6); 10 equipaciones desbloqueables | `logros.js` |
 | **Sonido** | Efectos, música chiptune original (canción por ambiente que se anima con el tiempo y con los jefes, fanfarria por competición) y la grada (murmullo y cánticos según la distancia a las gradas) | `audio.js`, `musica.js` |
 

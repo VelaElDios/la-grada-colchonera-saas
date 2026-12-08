@@ -24,7 +24,7 @@ flowchart LR
         API["Capa API (src/api)<br/>rutas, sesión, roles,<br/>logs, errores"] --> SRV["Lógica (src/services)<br/>usuarios, confirmación,<br/>tokens, juego"]
         SRV --> REPO["Datos (src/repositories)<br/>memoria | PostgreSQL"]
         SRV --> INT["Integraciones<br/>correo | Google"]
-        SRV -. "reglas compartidas" .-> RULES["club.js, config.js,<br/>logros.js (del juego)"]
+        SRV -. "reglas compartidas" .-> RULES["club.js, config.js,<br/>logros.js, desafios.js (del juego)"]
     end
     REPO --> PG[("PostgreSQL<br/>Neon")]
     INT --> SMTP["SMTP Gmail"]
@@ -116,7 +116,7 @@ erDiagram
 
 - **`users`**: una fila por cuenta. `email` normalizado (minúsculas, sin espacios) y único **entre las cuentas no eliminadas** (índice parcial de la migración 005), así que tras una baja se puede volver con el mismo email. `password_hash` es nulo en las cuentas de Google. `apodo_clave` es el mote normalizado (sin mayúsculas ni tildes) con índice único.
 - **`session`**: la gestiona `connect-pg-simple`. Guarda el `userId` y, durante el acceso con Google, el `state`.
-- **`juego_perfiles.datos`** (JSONB): plantilla (`jugadores` con jefes, bajas, partidas y estadísticas de entrenamiento), contadores (`jefesTotal`, `partidas`, `contratos`), logros con su fecha y la partida en curso (`partidaActual`). `version` sube en cada escritura (concurrencia optimista).
+- **`juego_perfiles.datos`** (JSONB): plantilla (`jugadores` con jefes, bajas, partidas y estadísticas de entrenamiento), contadores (`jefesTotal`, `partidas`, `contratos`), logros con su fecha, la partida en curso (`partidaActual`) y los desafíos diarios (`desafios`: día, los cuatro desafíos, su progreso y los reclamados; más `fichasExtra` en el perfil y `puntosExtra` en cada jugador con los premios recogidos). `version` sube en cada escritura (concurrencia optimista).
 - **`juego_records`**: la mejor partida de cada usuario (más tiempo; en empate, más nivel), con el mote y el avatar para el ranking.
 
 **Estados de una cuenta**
@@ -597,7 +597,7 @@ flowchart TB
         RENDER --> SPRITES["sprites.js<br/>muñecos chibi 32×32"]
         JUEGO --> HUD["hud.js"]
         JUEGO --> AUDIO["audio.js + musica.js"]
-        JUEGO --> UI2["club-ui.js, fin-ui.js, firma.js"]
+        JUEGO --> UI2["club-ui.js, fin-ui.js, firma.js,<br/>desafios-ui.js"]
         JUEGO --> ENTRADA["entrada.js"]
     end
     JUEGO --> MUNDO
@@ -606,6 +606,7 @@ flowchart TB
         JS["juegoService.js"] --> CLUB["club.js"]
         JS --> CONFIG
         JS --> LOGROS["logros.js"]
+        JS --> DESAFIOS["desafios.js"]
     end
     API --> JS
 ```
@@ -624,6 +625,7 @@ flowchart TB
 - De los **logros** que manda el cliente, solo apunta los que puede comprobar con lo que sabe (tiempo, jefes, bajas, jugador y entrenador); los de plantilla los calcula él.
 - Cada cambio del perfil usa **concurrencia optimista** (`UPDATE … WHERE version = $n`) con reintentos.
 - El **ranking** guarda la mejor partida de cada usuario con su mote y avatar, nunca el correo.
+- Los **desafíos diarios** se generan en el servidor con una semilla del día (hora de España) y del usuario, y se guardan en el perfil la primera vez que se escribe ese día: no hace falta ninguna tarea programada para renovarlos. El progreso solo se suma en `finalizarPartida`, después de las comprobaciones de arriba; de los jefes vencidos que manda el cliente solo cuentan los que existen, caben en los `jefes` de la partida y daba tiempo a ver (el jefe con `desde: n` no sale antes de la oleada `4(n+1)`). Reclamar el premio y marcarlo como reclamado van en la misma escritura con control de versión, así que no se puede cobrar dos veces.
 
 ## Registro de actividad y manejo de errores
 

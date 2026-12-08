@@ -628,6 +628,14 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; margin-right: 2
 .logro__dato--oculto { color: var(--gris-300); font-style: italic; opacity: 0.8; }
 .logro__premio { font-size: 11px; font-weight: 800; color: #8ee6a0; text-transform: uppercase; letter-spacing: 0.06em; }
 
+/* Desafíos diarios: tarjetas como las de los logros, con barra de progreso y botón para recoger el premio */
+.desafio__barra { height: 18px; margin: 2px 0; }
+.desafio__barra .barra__relleno { background: linear-gradient(90deg, #b8430c, #e8590c); transition: width 0.4s ease-out; }
+.desafio--reclamado { opacity: 0.75; }
+.desafio__reclamar { justify-self: start; margin-top: var(--s-1); }
+.desafio__estado { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ambar); }
+@media (prefers-reduced-motion: reduce) { .desafio__barra .barra__relleno { transition: none; } }
+
 /* ---------- Equipaciones (Vestuario) ---------- */
 .equipaciones { display: grid; gap: var(--s-2); }
 .equipaciones__lista { margin: 0; padding: 0 0 6px; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: var(--s-2); overflow-x: auto; }

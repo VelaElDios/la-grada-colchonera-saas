@@ -211,6 +211,9 @@ export function htmlRecompensas(r, nombreJugador) {
   }
   if (r.recompensas.puntosNuevos > 0) lineas.push(`<li>${icono('mas', 18)} <b>+${r.recompensas.puntosNuevos}</b> ${r.recompensas.puntosNuevos === 1 ? 'punto' : 'puntos'} de entrenamiento para ${esc(nombreJugador)}</li>`);
   if (r.recompensas.fichasNuevas > 0) lineas.push(`<li>${icono('camiseta', 18)} <b>+${r.recompensas.fichasNuevas}</b> ${r.recompensas.fichasNuevas === 1 ? 'ficha de contrato' : 'fichas de contrato'}: ¡ve a Contratar!</li>`);
+  (r.recompensas.desafiosCompletados ?? []).forEach((d) => {
+    lineas.push(`<li>${icono('reloj', 18)} <span>¡Desafío completado: <b>${esc(d.texto)}</b>! Recoge el premio en Desafíos</span></li>`);
+  });
   if (r.record) lineas.push(`<li>${icono('trofeo', 18)} <b>¡Nuevo récord personal en el ranking de la grada!</b></li>`);
   if (lineas.length <= 1) lineas.push(`<li>${icono('trofeo', 18)} Cada ${JEFES_POR_PUNTO} jefes con el mismo jugador dan un punto y cada ${JEFES_POR_FICHA} dan una ficha.</li>`);
   return `<h4 class="panel__subtitulo">Tu club</h4><ul class="recompensas">${lineas.join('')}</ul>`;

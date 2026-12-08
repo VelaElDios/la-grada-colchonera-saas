@@ -14,9 +14,21 @@ function createJuegoRouter({ juegoService }) {
     res.status(201).json(await juegoService.iniciarPartida(req.user, req.body));
   });
 
-  // Termina la partida con { tiempo, nivel, jefes, bajas }
+  // Termina la partida con { tiempo, nivel, jefes, bajas, logros, jefesVencidos }
   router.post('/partidas/:id/fin', async (req, res) => {
     res.json(await juegoService.finalizarPartida(req.user, req.params.id, req.body));
+  });
+
+  // Desafíos diarios con su progreso
+  router.get('/desafios', async (req, res) => {
+    res.json(await juegoService.desafiosDelDia(req.user));
+  });
+
+  // Recoge la recompensa de un desafío completado hoy
+  router.post('/desafios/:id/reclamar', async (req, res) => {
+    const r = await juegoService.reclamarDesafio(req.user, req.params.id);
+    req.log.info('juego.desafio', 'Recompensa de desafío reclamada', { userId: req.user.id, desafio: req.params.id });
+    res.json(r);
   });
 
   // Gasta una ficha de contrato: { pack } opcional (atleti por defecto, o alba para el DLC)

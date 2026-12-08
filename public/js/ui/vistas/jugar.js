@@ -23,6 +23,8 @@ export async function montar(raiz, { navegar }) {
       identidad: (cambios) => api.ponerIdentidad(cambios),
       entrenar: (personaje, estadistica) => api.entrenarJugador(personaje, estadistica),
       ranking: () => api.getRankingJuego(20),
+      desafios: () => api.getDesafios(),
+      reclamarDesafio: (id) => api.reclamarDesafio(id),
     };
     juego = montarJuego(contenedor, {
       usuario: { ...estado.usuario }, alSalir: () => navegar('/'), servidor, alCambiarUsuario: (u) => ponerUsuario(u),
