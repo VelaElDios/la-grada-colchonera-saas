@@ -151,7 +151,7 @@ export function htmlContratar(club, retrato, pack = PACK_BASE) {
       <div class="contrato__resultado" data-campo="fichado" aria-live="polite"></div>
       ${todos ? '' : `
       <h4 class="panel__subtitulo">Probabilidades del próximo fichaje</h4>
-      <p class="contrato__explica">La rareza depende de lo que cada jugador fue <b>en el ${esc(nombrePack)}</b>: las leyendas salen muy poco.</p>
+      <p class="contrato__explica">La rareza depende de lo que cada jugador fue <b>en ${esc(PACKS[pack]?.en ?? `el ${nombrePack}`)}</b>: las leyendas salen muy poco.</p>
       <div class="reparto" aria-hidden="true">${tramos}</div>
       <ul class="rareza-tarjetas">${tarjetas}</ul>
       <details class="contrato__detalle"><summary>Ver jugador a jugador (${probs.length} por fichar)</summary><ul class="prob-jugadores">${detalle}</ul></details>`}

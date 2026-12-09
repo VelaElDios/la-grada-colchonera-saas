@@ -363,6 +363,64 @@ describe('API /api/juego', () => {
     assert.equal(otroFin.status, 200, JSON.stringify(otroFin.body));
     assert.ok(!otroFin.body.recompensas.logrosNuevos.includes('murciaPedroLeonMourinho'), 'con otro jugador no se acepta');
   });
+
+  test('DLC de la Selección Brasileña: activar, fichar, avatar y logros del servidor (incluido Superclásico)', async () => {
+    assert.equal((await srv.request('POST', '/juego/packs/brasil/activar', { body: {} })).status, 401);
+    const { cookie } = await nuevoUsuario('brasil');
+    const antes = (await get(cookie, '/perfil')).body;
+    assert.deepEqual(antes.packs.brasil, { tengo: 0, total: 18, activo: false });
+    assert.equal(antes.packs.atleti.activo, true);
+    // Fichar en Brasil sin activarlo no se puede
+    assert.equal((await post(cookie, '/contratar', { pack: 'brasil' })).status, 409);
+
+    const res = await post(cookie, '/packs/brasil/activar');
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.nuevos.length, 4);
+    assert.deepEqual(res.body.perfil.packs.brasil, { tengo: 4, total: 18, activo: true });
+    assert.equal(Object.keys(res.body.perfil.jugadores).length, 8);
+    const otraVez = await post(cookie, '/packs/brasil/activar');
+    assert.deepEqual(otraVez.body.nuevos, []);
+    assert.equal(Object.keys(otraVez.body.perfil.jugadores).length, 8);
+
+    // Partida con un jugador y un seleccionador de Brasil: logros y equipaciones desbloqueadas
+    const ini = await post(cookie, '/partidas', { personaje: res.body.nuevos[0], entrenador: 'brasilscolari' });
+    assert.equal(ini.status, 201, JSON.stringify(ini.body));
+    reloj += 600 * 1000;
+    const fin = await post(cookie, `/partidas/${ini.body.partidaId}/fin`, {
+      tiempo: 600, nivel: 30, jefes: 6, bajas: 400, logros: ['brasilEstocolmo58', 'brasilJogaBonito', 'brasilSuperclasico'],
+    });
+    assert.equal(fin.status, 200, JSON.stringify(fin.body));
+    assert.deepEqual(fin.body.recompensas.logrosNuevos.sort(), ['brasilEstocolmo58', 'brasilJogaBonito', 'brasilSuperclasico']);
+    assert.ok(fin.body.perfil.equipaciones.includes('brasilAzul58') && fin.body.perfil.equipaciones.includes('brasilBlanca50'));
+
+    // Con las fichas ganadas se ficha en el pack de Brasil
+    const contrato = await post(cookie, '/contratar', { pack: 'brasil' });
+    assert.equal(contrato.status, 200, JSON.stringify(contrato.body));
+    const { PERSONAJES } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'public', 'js', 'game', 'config.js')).href);
+    assert.equal(PERSONAJES[contrato.body.fichado].pack, 'brasil');
+    assert.equal(contrato.body.perfil.packs.brasil.tengo, 5);
+
+    // Avatar: jugador fichado de Brasil (200), sin fichar (400) y seleccionador (200)
+    const put = (c, body) => srv.request('PUT', '/juego/identidad', { cookie: c, body });
+    assert.equal((await put(cookie, { avatar: `p:${contrato.body.fichado}` })).status, 200);
+    assert.equal((await put(cookie, { avatar: 'e:brasilzagallo' })).status, 200);
+    const sinFichar = Object.keys(PERSONAJES).find((k) => PERSONAJES[k].pack === 'brasil' && !contrato.body.perfil.jugadores[k]);
+    assert.ok(sinFichar, 'queda algún jugador de Brasil sin fichar');
+    assert.equal((await put(cookie, { avatar: `p:${sinFichar}` })).status, 400);
+
+    // Aislamiento: otra cuenta sin el pack no puede fichar en Brasil y tampoco logra Superclásico con jugador del Atleti
+    const otra = await nuevoUsuario('sinbrasil');
+    assert.equal((await post(otra.cookie, '/contratar', { pack: 'brasil' })).status, 409);
+    assert.deepEqual((await get(otra.cookie, '/perfil')).body.packs.brasil, { tengo: 0, total: 18, activo: false });
+    const [atletiJugador] = Object.keys((await get(otra.cookie, '/perfil')).body.jugadores);
+    const atIni = await post(otra.cookie, '/partidas', { personaje: atletiJugador, entrenador: 'cholo' });
+    reloj += 600 * 1000;
+    const atFin = await post(otra.cookie, `/partidas/${atIni.body.partidaId}/fin`, {
+      tiempo: 600, nivel: 30, jefes: 3, bajas: 400, logros: ['brasilSuperclasico'],
+    });
+    assert.equal(atFin.status, 200, JSON.stringify(atFin.body));
+    assert.ok(!atFin.body.recompensas.logrosNuevos.includes('brasilSuperclasico'), 'con jugador del Atleti no se acepta');
+  });
 });
 
 test('bajasPosibles: una partida larga real (unos 50 rivales por segundo pasado el minuto 20) entra en el tope', async () => {

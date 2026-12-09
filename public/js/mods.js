@@ -1,7 +1,7 @@
 // Mods del juego (Ajustes → Mods). Un mod cambia la identidad del juego entera: su plantilla, sus equipaciones y
 // sus entrenadores (el `pack` de config.js) y el tema visual de toda la web (atributo `data-mod-theme` en <html>,
-// ver css/mod-albacete.css y css/mod-real-murcia.css). Solo puede haber uno activo; por defecto NINGUNO, así que el
-// juego arranca siempre con su identidad original del Atlético de Madrid.
+// ver css/mod-albacete.css, css/mod-real-murcia.css y css/mod-brasil.css). Solo puede haber uno activo; por defecto
+// NINGUNO, así que el juego arranca siempre con su identidad original del Atlético de Madrid.
 //
 // Se guarda solo en este navegador (localStorage). No importa nada del juego para poder cargarse al arrancar la web
 // (la cabecera ya sale con el tema) sin descargar el motor.
@@ -28,6 +28,15 @@ export const MODS = {
     tema: 'realmurcia', // valor de data-mod-theme
     descripcion: 'Convierte La Grada en la grada del Murcia: 14 jugadores con su retrato, sus equipaciones (grana, blanca, negra con oro y la del centenario), los entrenadores Mario Simón y David Vidal y un tema visual completo en grana, crema, verde y oro.',
     incluye: ['14 jugadores', '4 equipaciones', '2 entrenadores', '4 logros', 'Tema visual'],
+  },
+  brasil: {
+    id: 'brasil',
+    nombre: 'Selección Brasileña — A Canarinha',
+    corto: 'Brasil',
+    pack: 'brasil', // clave en PACKS (config.js): jugadores, equipaciones y seleccionadores que se usan con el mod
+    tema: 'brasil', // valor de data-mod-theme
+    descripcion: 'Convierte La Grada en la torcida de la Seleção: 18 jugadores jugables de las selecciones brasileñas (4 iniciales y 14 desbloqueables por rareza), 4 equipaciones (canarinha, azul del 58, blanca clásica y verde pentacampeona), los seleccionadores Mário Zagallo y Luiz Felipe Scolari y un tema visual en verde, amarillo y azul.',
+    incluye: ['18 jugadores', '4 equipaciones', '2 seleccionadores', '4 logros', 'Tema visual'],
   },
 };
 
