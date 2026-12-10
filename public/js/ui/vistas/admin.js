@@ -62,7 +62,19 @@ export function montar(raiz, { navegar }) {
         onClick: async () => {
           const ok = await confirmar({ titulo: esYo ? '¿Eliminar tu propia cuenta?' : '¿Eliminar esta cuenta?', texto: `${u.email} no podrá volver a entrar. No se puede deshacer.`, confirmar: 'Eliminar', peligro: true });
           if (!ok) return;
-          if (esYo) { await api.deleteUser(u.id).catch((e) => avisar(mensajeDeError(e), 'error')); ponerUsuario(null); navegar('/'); return; }
+          if (esYo) {
+            // Solo se sale si el servidor ha borrado la cuenta: si la rechaza (p. ej., 403 del último administrador)
+            // o falla la red, se avisa y el administrador sigue en el panel con su sesión (#72)
+            try {
+              await api.deleteUser(u.id);
+            } catch (e) {
+              avisar(mensajeDeError(e), 'error');
+              return;
+            }
+            ponerUsuario(null);
+            navegar('/');
+            return;
+          }
           accion(u.id, () => api.deleteUser(u.id), `Cuenta de ${u.email} eliminada.`);
         },
       }, 'Eliminar'),

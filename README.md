@@ -478,7 +478,7 @@ public/
   js/ui/vistas/        Una vista por módulo: inicio, entrar, registro, perfil, admin, jugar y 404
   js/api.js            Cliente de comunicación con la API (único sitio con fetch, timeout de 15 s)
   js/game/             El juego: simulación pura, dibujo en canvas, HUD, sonido, logros y club
-tests/                 407 pruebas automatizadas (unitarias, de API, de base de datos y del juego)
+tests/                 410 pruebas automatizadas (unitarias, de API, de base de datos y del juego)
 docs/                  Bundle documental: index, log, arquitectura, requisitos, decisiones, procesos, sprints, juego y capturas
 memoria/               Memoria del proyecto en LuaLaTeX
 scripts/               Preparación de Google Cloud y modo pruebas del juego
@@ -638,7 +638,7 @@ No hace falta tener PostgreSQL: en local, las pruebas de base de datos usan `pg-
 TEST_DATABASE_URL=postgresql://usuario:clave@localhost:5432/grada_test npm test
 ```
 
-Son **407 pruebas** en 36 ficheros (más el recorrido con PostgreSQL real, que solo se ejecuta en el CI). Muchas comprueban casos de error, no solo el camino feliz.
+Son **410 pruebas** en 37 ficheros (más el recorrido con PostgreSQL real, que solo se ejecuta en el CI). Muchas comprueban casos de error, no solo el camino feliz.
 
 | Fichero | Pruebas | Qué comprueba |
 |---|---:|---|
@@ -660,6 +660,7 @@ Son **407 pruebas** en 36 ficheros (más el recorrido con PostgreSQL real, que s
 | `juego-pack-murcia.test.js` | 9 | DLC del Real Murcia: sus 14 jugadores, entrenadores (ultis de onda y de furia), equipaciones y logros (incluido «Pedro León vs. Mourinho» con sus casos negativos), que el Atleti y el Alba siguen igual, el club por packs, avatares del pack y la API para activar el DLC y fichar en él |
 | `juego-pack-brasil.test.js` | 9 | DLC de la Selección Brasileña: sus 18 jugadores (4 iniciales y 14 desbloqueables), seleccionadores Mário Zagallo y Luiz Felipe Scolari (ultis de onda y de furia), equipaciones y logros (incluido «Superclásico sudamericano»), que los demás packs, rivales y jefes siguen igual, el club por packs y los contratos |
 | `mods.test.js` | 8 | Mods (Ajustes → Mods): registro, desactivado por defecto, estado guardado en el navegador, tema `data-mod-theme`, hoja de estilos solo activa con el mod y que el DLC no deja botones ni selectores propios |
+| `issues-sprint3.test.js` | 3 | Arreglos del cierre del Sprint 3: al portero no se le ofrece «Toque dorado» (#80), el espacio no elige mejora (#81) y borrarte desde el panel de administración no te saca si falla (#72) |
 | **Fase 7:** `juego-sprites` · `juego-habilidades-nuevas` · `juego-mapa` · `juego-menu` | 9 · 8 · 5 · 7 | Muñecos chibi de 32×32 sin piernas (cada persona distinta, peinados, barbas, fotogramas, caché), habilidades, pasivas y combinaciones nuevas, mapa (sombras, edificios en su sitio, público animado, texturas repartidas entre fotogramas) y menú animado |
 
 El CI ejecuta todas las pruebas contra un **PostgreSQL 17 real** y, en otro trabajo, construye la imagen Docker y comprueba que el contenedor responde en `/api/health`.
