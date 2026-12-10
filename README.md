@@ -33,7 +33,8 @@ Es el proyecto individual de **Procesos de Ingeniería del Software (curso 2026-
 | **Aplicación desplegada** | https://la-grada-colchonera-1081564062572.europe-southwest1.run.app (Google Cloud Run) |
 | **Sprint 1** (29/09 – 27/10/2026) | Hitos 1, 2, 3 y 4 del enunciado: registro y acceso locales, roles y administración, persistencia, confirmación por correo, inicio de sesión con Google y manejo de errores. 19 PBIs, todos hechos |
 | **Sprint 2** (23/10 – 29/10/2026) | La lógica del juego: partida *survivor*, jugadores y entrenadores, armas, rivales, jefes, mundo procedural, club guardado en el servidor (contratos, entrenamiento, ranking), combinaciones y ultras, logros, música y pantalla de fin. 29 PBIs, todos hechos |
-| **Gestión (DoneTonic)** | [`docs/sprint-1.md`](docs/sprint-1.md) y [`docs/sprint-2.md`](docs/sprint-2.md): backlog de los dos sprints, historias de usuario, trazabilidad tarea → PR, evolución, capturas y retrospectivas |
+| **Sprint 3** (19/11 – 10/12/2026) | Participación: aportaciones en los 25 proyectos de los compañeros y las suyas en este (DLC del Albacete con el sistema de mods, del Real Murcia y de Brasil, filtro por rareza, desafíos diarios, `PUBLIC_URL`), más recuperar y cambiar la contraseña. 12 PBIs, todos hechos |
+| **Gestión (DoneTonic)** | [`docs/sprint-1.md`](docs/sprint-1.md), [`docs/sprint-2.md`](docs/sprint-2.md) y [`docs/sprint-3.md`](docs/sprint-3.md): backlog de los tres sprints, historias de usuario, trazabilidad tarea → PR, evolución, capturas y retrospectivas |
 | **Política de privacidad** | https://la-grada-colchonera-1081564062572.europe-southwest1.run.app/privacidad.html (necesaria para publicar la aplicación de Google) |
 | **Acceso de administrador** | Ver [Acceso como administrador para la revisión](#acceso-como-administrador-para-la-revisión). Las credenciales se envían junto con la entrega |
 | **Revisión requisito a requisito** | [`docs/requisitos.md`](docs/requisitos.md) y [revisión frente al enunciado](docs/sprint-1.md#revisión-de-la-entrega-frente-al-enunciado) |
@@ -47,7 +48,7 @@ Es el proyecto individual de **Procesos de Ingeniería del Software (curso 2026-
 | Entregas por hito (releases) | [hito-1](https://github.com/VelaElDios/la-grada-colchonera-saas/releases/tag/hito-1) · [hito-2](https://github.com/VelaElDios/la-grada-colchonera-saas/releases/tag/hito-2) · [hito-3](https://github.com/VelaElDios/la-grada-colchonera-saas/releases/tag/hito-3) · [hito-4](https://github.com/VelaElDios/la-grada-colchonera-saas/releases/tag/hito-4) · [sprint-1](https://github.com/VelaElDios/la-grada-colchonera-saas/releases/tag/sprint-1) · [sprint-2](https://github.com/VelaElDios/la-grada-colchonera-saas/releases/tag/sprint-2) |
 | Pull requests (uno por tarea y uno por cierre de hito) | [VelaElDios/la-grada-colchonera-saas/pulls](https://github.com/VelaElDios/la-grada-colchonera-saas/pulls?q=is%3Apr+is%3Aclosed+sort%3Acreated-asc) |
 | Integración continua (GitHub Actions) | [Ejecuciones del workflow *CI*](https://github.com/VelaElDios/la-grada-colchonera-saas/actions/workflows/ci.yml) |
-| Gestión del proyecto (DoneTonic: PBIs, tareas, sprints y gráficas) | [`docs/sprint-1.md`](docs/sprint-1.md) · [`docs/sprint-2.md`](docs/sprint-2.md) |
+| Gestión del proyecto (DoneTonic: PBIs, tareas, sprints y gráficas) | [`docs/sprint-1.md`](docs/sprint-1.md) · [`docs/sprint-2.md`](docs/sprint-2.md) · [`docs/sprint-3.md`](docs/sprint-3.md) |
 | Revisión de la entrega frente al enunciado | [`docs/sprint-1.md`](docs/sprint-1.md#revisión-de-la-entrega-frente-al-enunciado) |
 | Configuración del Hito 4 (correo y Google) | [`docs/procesos.md`](docs/procesos.md#configuración-de-los-servicios-externos-google-y-correo) |
 | Decisiones del proyecto (D-01 a D-23) | [`docs/decisiones.md`](docs/decisiones.md) |
@@ -759,12 +760,13 @@ gitGraph
 
 ## Gestión del proyecto (DoneTonic)
 
-El trabajo se ha planificado y seguido en **DoneTonic** (espacio *TFG*, equipo *Colchoneros*) con Scrum y dos sprints, los dos cerrados:
+El trabajo se ha planificado y seguido en **DoneTonic** (espacio *TFG*, equipo *Colchoneros*) con Scrum y tres sprints, todos cerrados:
 
 | Sprint | Fechas | Backlog | Etiquetas | Estado |
 |---|---|---|---|---|
 | **Sprint 1** | 29/09/2026 – 27/10/2026 | 19 PBIs (P1–P19), 32 tareas (T1–T32) | Hito 1 a Hito 4 | Hecho (100 %) |
 | **Sprint 2** | 23/10/2026 – 29/10/2026 | 29 PBIs (P20–P48), 50 tareas (T33–T82) | Base del juego, Fase 2 a Fase 6 y Calidad | Hecho (100 %) |
+| **Sprint 3** | 19/11/2026 – 10/12/2026 | 12 PBIs (P49–P60), 20 tareas (T83–T102) | Sprint 3 | Hecho (100 %) |
 
 Cada PBI tiene su historia de usuario y sus criterios de aceptación, y cada tarea corresponde a una rama o a un PR de este repositorio. En [`docs/sprint-1.md`](docs/sprint-1.md) y [`docs/sprint-2.md`](docs/sprint-2.md) están:
 
