@@ -1165,7 +1165,10 @@ export const ARMAS = {
   },
 };
 
-/** Mejoras pasivas: cada nivel suma `porNivel` a su atributo. Máximo 5 niveles. */
+/**
+ * Mejoras pasivas: cada nivel suma `porNivel` a su atributo. Máximo 5 niveles.
+ * `soloDisparo`: solo mejora los disparos, así que no se ofrece a quien no puede disparar (el portero).
+ */
 export const PASIVAS = {
   botas: { nombre: 'Botas de tacos', descripcion: '+8 % de velocidad de movimiento por nivel.', icono: 'bota', porNivel: 0.08 },
   iman: { nombre: 'Imán de balones', descripcion: '+30 % de radio para recoger experiencia por nivel.', icono: 'iman', porNivel: 0.3 },
@@ -1181,7 +1184,7 @@ export const PASIVAS = {
   // Poderes: más fuertes que las mejoras básicas, así que no salen desde el principio (`desdeMinuto` por nivel).
   // Los nombres de los premios de verdad (Balón de Oro, Bota de Oro, Zamora…) se reservan para las ULTRAS.
   balonOro: {
-    nombre: 'Toque dorado', poder: true, icono: 'balonOro', porNivel: 0.14, desdeMinuto: [5, 5, 8, 11, 14],
+    nombre: 'Toque dorado', poder: true, soloDisparo: true, icono: 'balonOro', porNivel: 0.14, desdeMinuto: [5, 5, 8, 11, 14],
     descripcion: 'Tus balones se vuelven dorados: +14 % de daño de disparo por nivel y atraviesan más rivales (niveles 3 y 5).',
   },
   botaOro: {

@@ -2174,10 +2174,21 @@ export function montarJuego(contenedor, {
       opciones[destino].focus();
       return;
     }
+    // En la pantalla de mejora el espacio no elige nada: se pulsa mucho para la ulti y el navegador «pulsaría» la
+    // opción que tiene el foco sin querer (#81). Se elige con clic, con Intro o con 1, 2 y 3.
+    if (fase === 'mejora' && ev.code === 'Space') {
+      ev.preventDefault();
+      return;
+    }
     if (fase === 'mejora' && /^Digit[1-3]$/.test(ev.code)) {
       const opcion = mundo.opciones[Number(ev.code.slice(5)) - 1];
       if (opcion) elegir(opcion.id);
     }
+  }
+
+  /** El botón con el foco se activa al soltar el espacio: también se anula al soltarlo en la pantalla de mejora. */
+  function alSoltarTecla(ev) {
+    if (fase === 'mejora' && ev.code === 'Space') ev.preventDefault();
   }
 
   // El navegador no deja sonar nada hasta el primer gesto: con el primero arranca la música del vestuario
@@ -2196,6 +2207,7 @@ export function montarJuego(contenedor, {
   contenedor.addEventListener('input', alCambiarAjuste);
   contenedor.addEventListener('change', alCambiarAjuste);
   window.addEventListener('keydown', alPulsarTecla);
+  window.addEventListener('keyup', alSoltarTecla);
   document.addEventListener('visibilitychange', alCambiarVisibilidad);
 
   lienzo.tabIndex = -1;
@@ -2223,6 +2235,7 @@ export function montarJuego(contenedor, {
       contenedor.removeEventListener('input', alCambiarAjuste);
       contenedor.removeEventListener('change', alCambiarAjuste);
       window.removeEventListener('keydown', alPulsarTecla);
+      window.removeEventListener('keyup', alSoltarTecla);
       document.removeEventListener('visibilitychange', alCambiarVisibilidad);
       document.removeEventListener('fullscreenchange', alCambiarPantalla);
       contenedor.removeEventListener('pointerdown', alPrimerGesto);

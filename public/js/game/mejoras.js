@@ -106,6 +106,7 @@ export function mejorasDisponibles(mundo) {
     });
   });
   Object.entries(PASIVAS).forEach(([clave, pasiva]) => {
+    if (pasiva.soloDisparo && !j.puedeDisparar) return; // al portero no le sirve (#80)
     const nivel = j.pasivas[clave];
     if (nivel >= NIVEL_MAXIMO || !aTiempo(pasiva, nivel + 1)) return;
     candidatas.push({
