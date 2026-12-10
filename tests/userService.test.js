@@ -167,6 +167,22 @@ describe('Servicio de usuarios', () => {
       assert.equal((await service.authenticate({ email: 'koke@grada.es', password: 'capitan-rojiblanco' })).role, ROLES.ADMIN);
     });
 
+    test('ensureAdmin activa una cuenta pendiente al promocionarla', async () => {
+      const presi = await service.registerUser({ email: 'presi-pendiente@grada.es', password: 'capitan-rojiblanco' });
+      assert.equal((await repo.findById(presi.id)).status, STATUS.PENDING);
+
+      const { user, action } = await service.ensureAdmin({ email: 'presi-pendiente@grada.es' });
+
+      assert.equal(action, 'promoted');
+      assert.equal(user.role, ROLES.ADMIN);
+      assert.equal(user.status, STATUS.ACTIVE);
+      assert.equal(await service.isUserActive(presi.id), true);
+      assert.equal(
+        (await service.authenticate({ email: 'presi-pendiente@grada.es', password: 'capitan-rojiblanco' })).role,
+        ROLES.ADMIN
+      );
+    });
+
     test('ensureAdmin exige una contraseña válida para crear la cuenta', async () => {
       await assert.rejects(service.ensureAdmin({ email: 'nuevo@grada.es' }), ValidationError);
       await assert.rejects(service.ensureAdmin({ email: 'nuevo@grada.es', password: 'corta' }), ValidationError);

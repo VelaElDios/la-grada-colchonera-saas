@@ -325,7 +325,12 @@ function createUserService({ userRepository, passwordHasher, requireEmailConfirm
         throw new ConflictError('La cuenta indicada en ADMIN_EMAIL está eliminada');
       }
       if (existing.role === ROLES.ADMIN) return { user: toPublicUser(existing), action: 'unchanged' };
-      const promoted = await userRepository.update(existing.id, { role: ROLES.ADMIN });
+      // Promocionar una cuenta pendiente también la activa: si no, sería admin pero no
+      // podría iniciar sesión (authenticate lanza AccountPendingError).
+      const promoted = await userRepository.update(existing.id, {
+        role: ROLES.ADMIN,
+        status: STATUS.ACTIVE,
+      });
       return { user: toPublicUser(promoted), action: 'promoted' };
     }
 
