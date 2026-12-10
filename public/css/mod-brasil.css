@@ -1,0 +1,119 @@
+/*
+ * Tema del mod «Selección Brasileña — A Canarinha» (Ajustes → Mods, ver js/mods.js).
+ * Todo va bajo :root[data-mod-theme="brasil"]: sin el mod activo no se aplica NADA y la web se ve como siempre.
+ * Paleta verde esmeralda, amarillo canarinha y azul cobalto. El escudo está dibujado con CSS (no es el oficial).
+ * Solo cambia la interfaz (menús, botones, tarjetas, vestuario, cabecera); el campo, los rivales y los jefes no.
+ */
+:root[data-mod-theme="brasil"] {
+  /* Marca: el rojo pasa a verde Seleção, los acentos a amarillo canarinha y el fondo a verde selva nocturno */
+  --rojo: #009c3b;
+  --rojo-hover: #00b545;
+  --rojo-texto: #ffd800;
+  --rojo-rgb: 0 156 59;
+  --rojo-club-rgb: 255 216 0;
+  --acento: #ffd800;
+  --acento-rgb: 255 216 0;
+  --marino: #082357;
+  --marino-vivo: #0e3782;
+  --azul-900: #05130c;
+  --azul-800: #081c12;
+  --azul-700: #0d271a;
+  --azul-600: #133524;
+  --azul-500: #1d4a33;
+  --noche-rgb: 5 19 12;
+  --velo-rgb: 4 12 8;
+  --superficie-rgb: 13 39 26;
+  --fondo-rgb: 8 28 18;
+  --gris-300: #d5e6d8;
+  --gris-500: #8ea995;
+  --foco: #ffd800;
+  --anillo: 0 0 0 3px rgb(255 216 0 / 0.55);
+  --oro: #ffd800;
+  --oro-oscuro: #b89600;
+  --azul-brasil: #002776;
+}
+
+/* Fondo de la web: luces amarillas, verdes y azules sobre verde selva profundo */
+:root[data-mod-theme="brasil"] body {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgb(255 216 0 / 0.16), transparent 60%),
+    radial-gradient(800px 500px at -10% 0%, rgb(0 156 59 / 0.30), transparent 60%),
+    radial-gradient(700px 480px at 50% 110%, rgb(0 39 118 / 0.24), transparent 60%),
+    var(--azul-800);
+}
+
+/* ---------- Cabecera: escudo canarinha y distintivo de mod activo ---------- */
+:root[data-mod-theme="brasil"] .logo__escudo {
+  background: linear-gradient(180deg, #009c3b 0 42%, var(--oro) 42% 58%, var(--azul-brasil) 58%);
+}
+:root[data-mod-theme="brasil"] .logo strong { color: var(--oro); }
+:root[data-mod-theme="brasil"] .logo::after {
+  content: "Mod Brasil"; margin-left: 2px; padding: 1px 8px; border-radius: var(--r-pill);
+  background: var(--oro); color: #05130c; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ---------- Menú del juego: título, estrellas y distintivo ---------- */
+:root[data-mod-theme="brasil"] .hub__logo-sup { text-shadow: 0 3px 0 #000, 0 6px 18px rgb(0 0 0 / 0.7); }
+:root[data-mod-theme="brasil"] .hub__logo-titulo {
+  color: #fff6c2; -webkit-text-stroke-color: #05130c;
+  filter: drop-shadow(0 4px 0 var(--oro)) drop-shadow(0 4px 0 var(--oro-oscuro)) drop-shadow(0 3px 0 #05130c) drop-shadow(0 16px 20px rgb(0 0 0 / 0.5));
+}
+:root[data-mod-theme="brasil"] .hub__logo-titulo > span { color: #fff6c2; }
+:root[data-mod-theme="brasil"] .hub__logo-titulo::after { color: #fffbe0; }
+:root[data-mod-theme="brasil"] .hub__estrellas { background: rgb(8 28 18 / 0.9); border-color: var(--oro); color: var(--oro); }
+:root[data-mod-theme="brasil"] .hub__estrellas::before,
+:root[data-mod-theme="brasil"] .hub__estrellas::after { background: repeating-linear-gradient(90deg, #009c3b 0 4px, #ffd800 4px 8px); }
+:root[data-mod-theme="brasil"] .hub__cabecera::after {
+  content: "Mod activo · Selección Brasileña"; display: block; width: max-content; margin: 8px auto 0; padding: 2px 12px;
+  border-radius: var(--r-pill); border: 1px solid var(--oro); background: rgb(8 28 18 / 0.88); color: var(--oro);
+  font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+/* Botón de Jugar: verde Seleção con ribete amarillo canarinha */
+:root[data-mod-theme="brasil"] .menu-item--jugar { border-color: var(--oro); }
+:root[data-mod-theme="brasil"] .menu-item--jugar small { color: #fff2a6; }
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar {
+  border-color: var(--oro);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 45%, rgb(0 0 0 / 0.25)),
+    repeating-linear-gradient(90deg, #009c3b 0 22px, #008230 22px 44px);
+  box-shadow: 0 6px 0 var(--oro-oscuro), 0 14px 28px rgb(255 216 0 / 0.24);
+}
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar .icono { color: #fffbe0; box-shadow: 0 4px 0 var(--oro-oscuro); }
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar strong { color: #fffbe0; text-shadow: 0 3px 0 #05130c; }
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar:active { box-shadow: 0 2px 0 var(--oro-oscuro); }
+:root[data-mod-theme="brasil"] .once__parte:hover .once__cambiar,
+:root[data-mod-theme="brasil"] .once__cambiar:focus-visible { border-color: var(--oro); }
+
+/* Ribete de los paneles y parche superior: verde, amarillo y azul */
+:root[data-mod-theme="brasil"] .hub .panel::before { background: repeating-linear-gradient(90deg, #009c3b 0 14px, #ffd800 14px 28px); }
+:root[data-mod-theme="brasil"] .hub__logo-sup {
+  border-color: var(--oro); color: #fffbe0;
+  background: repeating-linear-gradient(90deg, #0b2c5e 0 16px, #071e42 16px 32px); box-shadow: 0 4px 0 var(--oro-oscuro), 0 10px 20px rgb(0 0 0 / 0.4);
+}
+/* Talón del botón de Jugar y su flecha */
+:root[data-mod-theme="brasil"] .entrada__talon { background: repeating-linear-gradient(90deg, #ffd800 0 13px, #009c3b 13px 26px); }
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar .entrada__talon .icono { color: #05130c; box-shadow: 0 0 0 3px var(--oro), 0 4px 0 3px var(--oro-oscuro); }
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar .entrada__flecha .icono { background: var(--azul-brasil); }
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar:hover,
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar:focus-visible {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 45%, rgb(0 0 0 / 0.2)),
+    repeating-linear-gradient(90deg, #00ad42 0 22px, #008f35 22px 44px);
+}
+:root[data-mod-theme="brasil"] .hub__menu--v2 .menu-item--jugar:focus-visible { outline-color: var(--oro); }
+
+/* Bufanda del menú: verde, amarillo y azul */
+:root[data-mod-theme="brasil"] .bufanda__tramo--rojo { background: #009c3b; }
+:root[data-mod-theme="brasil"] .bufanda__tramo--blanco { background: #ffd800; }
+:root[data-mod-theme="brasil"] .bufanda__tramo--azul { background: var(--azul-brasil); color: #ffd800; }
+
+/* ---------- Tarjetas, pantallas y vestuario: ribetes canarinha ---------- */
+:root[data-mod-theme="brasil"] .pantalla__sobretitulo { color: var(--oro); }
+:root[data-mod-theme="brasil"] .pantalla__caja { border-color: rgb(255 216 0 / 0.35); }
+:root[data-mod-theme="brasil"] .ficha[aria-pressed="true"],
+:root[data-mod-theme="brasil"] .tarjeta[aria-pressed="true"] { border-color: var(--oro); }
+:root[data-mod-theme="brasil"] .filtro[aria-pressed="true"],
+:root[data-mod-theme="brasil"] .ajustes__pestana[aria-selected="true"] { background: var(--oro); color: #05130c; border-color: var(--oro); }
+:root[data-mod-theme="brasil"] .equipacion[aria-pressed="true"] { border-color: var(--oro); background: rgb(255 216 0 / 0.14); }
+:root[data-mod-theme="brasil"] .mod-escudo--brasil { background: var(--oro); }

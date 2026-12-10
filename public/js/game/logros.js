@@ -1,8 +1,8 @@
 // Logros (con un dato curioso de la historia del Atleti cada uno) y las equipaciones que desbloquean.
 // Es lógica PURA (sin DOM ni red): la usa el cliente para detectarlos durante la partida y el servidor para
 // guardarlos en la cuenta (comprueba lo que puede con su propio reloj y los datos de la partida).
-// Los de los DLC del Albacete Balompié y del Real Murcia (y sus equipaciones) están en pack-alba.js y
-// pack-murcia.js y se suman aquí.
+// Los de los DLC del Albacete Balompié, del Real Murcia y de la Selección Brasileña (y sus equipaciones)
+// están en pack-alba.js, pack-murcia.js y pack-brasil.js y se suman aquí.
 //
 // Hay dos tipos:
 //  · de partida: se consiguen jugando (`comprobar(r)` con el resumen de la partida; `servidor(r)` es la parte
@@ -10,6 +10,7 @@
 //  · de club: dependen de tu plantilla (`club(perfil)`), los calcula el servidor al fichar o al jugar.
 import { EQUIPACIONES_ALBA, LOGROS_ALBA } from './pack-alba.js';
 import { EQUIPACIONES_MURCIA, LOGROS_MURCIA } from './pack-murcia.js';
+import { EQUIPACIONES_BRASIL, LOGROS_BRASIL } from './pack-brasil.js';
 
 /** Equipaciones (camiseta, pantalón y medias). La primera es la de cada jugador; el resto se desbloquean con logros. */
 export const EQUIPACIONES = {
@@ -52,6 +53,7 @@ export const EQUIPACIONES = {
   },
   ...EQUIPACIONES_ALBA, // las del DLC del Alba (solo para sus jugadores)
   ...EQUIPACIONES_MURCIA, // las del DLC del Murcia (solo para sus jugadores)
+  ...EQUIPACIONES_BRASIL, // las del DLC de la Selección Brasileña (solo para sus jugadores)
 };
 // La primera vale para todos (es la de cada jugador); las demás son de un pack.
 Object.entries(EQUIPACIONES).forEach(([k, e]) => { if (k !== 'primera') e.pack ??= 'atleti'; });
@@ -221,6 +223,7 @@ export const LOGROS = {
   },
   ...LOGROS_ALBA, // DLC del Albacete Balompié
   ...LOGROS_MURCIA, // DLC del Real Murcia
+  ...LOGROS_BRASIL, // DLC de la Selección Brasileña
 };
 
 /** Logros de partida que cumple un resumen `r` (lo que ha pasado en la partida). */

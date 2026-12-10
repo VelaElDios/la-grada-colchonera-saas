@@ -1,5 +1,5 @@
 // Pruebas de los mods (Ajustes → Mods): el registro, el estado guardado en el navegador (por defecto desactivado),
-// los temas visuales del Albacete Balompié y del Real Murcia y que los DLC no tienen botones ni selectores propios.
+// los temas visuales del Albacete Balompié, Real Murcia y Selección Brasileña, y que los DLC no tienen botones propios.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,6 +47,14 @@ test('registro de mods: el del Alba y el del Murcia apuntan a su pack, su tema y
   assert.equal(jugadoresDePack(murcia.pack).length, 14);
   assert.ok(murcia.descripcion.length > 60);
   assert.ok(murcia.incluye.includes('Tema visual'));
+  const brasil = MODS.brasil;
+  assert.equal(brasil.nombre, 'Selección Brasileña — A Canarinha');
+  assert.equal(brasil.tema, 'brasil');
+  assert.equal(brasil.pack, 'brasil');
+  assert.ok(PACKS[brasil.pack], 'su pack existe en config.js');
+  assert.equal(jugadoresDePack(brasil.pack).length, 18);
+  assert.ok(brasil.descripcion.length > 60);
+  assert.ok(brasil.incluye.includes('Tema visual'));
   for (const m of Object.values(MODS)) assert.ok(PACKS[m.pack] && m.tema && m.nombre, m.id);
 });
 
@@ -66,6 +74,11 @@ test('estado del mod: por defecto desactivado (juego original), se guarda y se q
   assert.equal(packDelMod(modActivo(a)), 'murcia');
   assert.deepEqual(JSON.parse(a.getItem('grada.mods')), { activo: 'realmurcia' });
 
+  assert.equal(ponerMod('brasil', a), 'brasil', 'cambiar al DLC de Brasil sustituye al anterior');
+  assert.equal(modActivo(a), 'brasil');
+  assert.equal(packDelMod(modActivo(a)), 'brasil');
+  assert.deepEqual(JSON.parse(a.getItem('grada.mods')), { activo: 'brasil' });
+
   assert.equal(ponerMod(null, a), null);
   assert.equal(modActivo(a), null);
   assert.equal(a.getItem('grada.mods'), null, 'al desactivarlo no queda nada guardado');
@@ -80,13 +93,15 @@ test('estado del mod: por defecto desactivado (juego original), se guarda y se q
   assert.equal(ponerMod('albacete', roto), 'albacete');
 });
 
-test('tema visual: data-mod-theme="albacete" o "realmurcia" con el mod y nada sin él', async () => {
+test('tema visual: data-mod-theme con el mod activo y nada sin él', async () => {
   const { aplicarTema } = await cargar('js', 'mods.js');
   const r = raiz();
   aplicarTema('albacete', r);
   assert.equal(r.getAttribute('data-mod-theme'), 'albacete');
   aplicarTema('realmurcia', r);
   assert.equal(r.getAttribute('data-mod-theme'), 'realmurcia');
+  aplicarTema('brasil', r);
+  assert.equal(r.getAttribute('data-mod-theme'), 'brasil');
   aplicarTema(null, r);
   assert.equal(r.getAttribute('data-mod-theme'), null, 'al desactivarlo vuelve el tema original');
   aplicarTema('inventado', r);
@@ -98,6 +113,7 @@ test('las hojas de tema se cargan en la web, solo actúan con su mod activo y ca
   const temas = [
     ['albacete', 'mod-albacete.css'],
     ['realmurcia', 'mod-real-murcia.css'],
+    ['brasil', 'mod-brasil.css'],
   ];
   for (const [tema, hoja] of temas) {
     assert.match(html, new RegExp(`href="/css/${hoja.replace('.', '\\.')}"`));
@@ -147,13 +163,17 @@ test('Ajustes tiene las pestañas General y Mods con el interruptor, y el DLC ya
 
 test('confeti del menú con los colores del tema', async () => {
   const { PALETAS_PAPELITOS, crearPapelitos } = await cargar('js', 'game', 'menu-fx.js');
-  assert.ok(PALETAS_PAPELITOS.atleti.length && PALETAS_PAPELITOS.albacete.length && PALETAS_PAPELITOS.realmurcia.length);
+  assert.ok(PALETAS_PAPELITOS.atleti.length && PALETAS_PAPELITOS.albacete.length && PALETAS_PAPELITOS.realmurcia.length && PALETAS_PAPELITOS.brasil.length);
   assert.ok(PALETAS_PAPELITOS.albacete.flat().includes('#d4af37'), 'oro del Alba');
   assert.ok(!PALETAS_PAPELITOS.albacete.flat().includes('#d4152f'), 'sin rojo del Atleti');
   assert.ok(PALETAS_PAPELITOS.realmurcia.flat().includes('#a6192e'), 'grana del Murcia');
   assert.ok(PALETAS_PAPELITOS.realmurcia.flat().includes('#d4af37'), 'oro del Murcia');
   assert.ok(!PALETAS_PAPELITOS.realmurcia.flat().includes('#d4152f'), 'sin rojo del Atleti');
+  assert.ok(PALETAS_PAPELITOS.brasil.flat().includes('#ffd800'), 'amarillo canarinha');
+  assert.ok(PALETAS_PAPELITOS.brasil.flat().includes('#009c3b'), 'verde de Brasil');
+  assert.ok(!PALETAS_PAPELITOS.brasil.flat().includes('#d4152f'), 'sin rojo del Atleti');
   assert.equal(typeof crearPapelitos({ paleta: () => PALETAS_PAPELITOS.realmurcia }), 'object');
+  assert.equal(typeof crearPapelitos({ paleta: () => PALETAS_PAPELITOS.brasil }), 'object');
 });
 
 test('sin mod, la vitrina de logros no enseña los de los DLC', async () => {
@@ -164,7 +184,9 @@ test('sin mod, la vitrina de logros no enseña los de los DLC', async () => {
   assert.match(sin.cuenta, new RegExp(`0 de ${originales.length} conseguidos`));
   assert.doesNotMatch(sin.html, /Queso Mecánico|Belmonte|Alba/);
   assert.doesNotMatch(sin.html, /Pedro León vs|Nueva Condomina|Orgullo grana|Memoria del centenario/);
+  assert.doesNotMatch(sin.html, /Superclásico sudamericano|Estocolmo 1958|Joga Bonito|Selección Pentacampeona/);
   const con = htmlLogros({}, Object.keys(LOGROS));
   assert.match(con.html, /El Queso Mecánico/);
   assert.match(con.html, /Nueva Condomina/);
+  assert.match(con.html, /Estocolmo 1958/);
 });

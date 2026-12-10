@@ -7,6 +7,9 @@ import {
 import {
   PACK_MURCIA, PERSONAJES_MURCIA, FICHAS_MURCIA, RAREZA_MURCIA, ENTRENADORES_MURCIA, SELECCIONES_MURCIA,
 } from './pack-murcia.js';
+import {
+  PACK_BRASIL, PERSONAJES_BRASIL, FICHAS_BRASIL, RAREZA_BRASIL, ENTRENADORES_BRASIL,
+} from './pack-brasil.js';
 
 export const MUNDO = {
   duracionOleada: 30, // segundos por oleada
@@ -570,9 +573,9 @@ const RAREZA_DE = {
   comun: ['musso', 'grbic', 'lenglet', 'pubill', 'molina', 'grimaldo', 'lodi', 'barrios', 'baena', 'lee', 'lookman', 'giuliano'],
 };
 // ---------------------------------------------------------------------------------------------
-// Packs: el Atleti (el juego de siempre), el DLC del Albacete Balompié (ver pack-alba.js) y el DLC del
-// Real Murcia (ver pack-murcia.js). Cada jugador, entrenador y equipación lleva su `pack`; los rivales,
-// los jefes y el equilibrio son comunes a todos.
+// Packs: el Atleti (el juego de siempre), el DLC del Albacete Balompié (ver pack-alba.js), el DLC del
+// Real Murcia (ver pack-murcia.js) y el DLC de la Selección Brasileña (ver pack-brasil.js). Cada jugador,
+// entrenador y equipación lleva su `pack`; los rivales, los jefes y el equilibrio son comunes a todos.
 // ---------------------------------------------------------------------------------------------
 
 export const PACKS = {
@@ -582,16 +585,18 @@ export const PACKS = {
   },
   alba: PACK_ALBA,
   murcia: PACK_MURCIA,
+  brasil: PACK_BRASIL,
 };
 export const PACK_BASE = 'atleti';
 
 Object.values(PERSONAJES).forEach((p) => { p.pack = PACK_BASE; });
 Object.assign(PERSONAJES, PERSONAJES_ALBA);
 Object.assign(PERSONAJES, PERSONAJES_MURCIA);
+Object.assign(PERSONAJES, PERSONAJES_BRASIL);
 
-[RAREZA_DE, RAREZA_ALBA, RAREZA_MURCIA].forEach((tabla) => Object.entries(tabla).forEach(([r, claves]) => claves.forEach((k) => { if (PERSONAJES[k]) PERSONAJES[k].rareza = r; })));
+[RAREZA_DE, RAREZA_ALBA, RAREZA_MURCIA, RAREZA_BRASIL].forEach((tabla) => Object.entries(tabla).forEach(([r, claves]) => claves.forEach((k) => { if (PERSONAJES[k]) PERSONAJES[k].rareza = r; })));
 
-[FICHAS, FICHAS_ALBA, FICHAS_MURCIA].forEach((tabla) => Object.entries(tabla).forEach(([clave, [nacionalidad, epoca, descripcion]]) => {
+[FICHAS, FICHAS_ALBA, FICHAS_MURCIA, FICHAS_BRASIL].forEach((tabla) => Object.entries(tabla).forEach(([clave, [nacionalidad, epoca, descripcion]]) => {
   if (PERSONAJES[clave]) Object.assign(PERSONAJES[clave], { nacionalidad, epoca, descripcion });
 }));
 
@@ -643,6 +648,7 @@ export const ENTRENADORES = {
 Object.values(ENTRENADORES).forEach((e) => { e.pack = PACK_BASE; });
 Object.assign(ENTRENADORES, ENTRENADORES_ALBA); // Benito Floro y César Ferrando (DLC del Alba)
 Object.assign(ENTRENADORES, ENTRENADORES_MURCIA); // Mario Simón y David Vidal (DLC del Murcia)
+Object.assign(ENTRENADORES, ENTRENADORES_BRASIL); // Mário Zagallo y Luiz Felipe Scolari (DLC de Brasil)
 
 // ---------------------------------------------------------------------------------------------
 // Rivales: 16 equipos famosos con jugadores genéricos. Cada equipo se desbloquea en una oleada.
